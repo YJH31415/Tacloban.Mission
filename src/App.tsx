@@ -6,7 +6,6 @@ import BottomDock from './components/layout/BottomDock';
 import MapView from './components/common/MapView';
 import {type Page,validPages} from './app/navigation';
 type Theme='tropical'|'ocean'|'youth'|'pastel';
-const menus:[Page,string,any][]=[['emergency','비상 연락망',Phone],['home','홈으로',Home],['weather','날씨',CloudSun],['details','자세히 보기',Info],['apply','신청 안내',ClipboardList],['flight','비행 정보',Plane],['about','About 타클로반',MapPin],['schedule','일정',CalendarDays],['packing','준비물',Backpack],['language','언어 배우기',Languages],['qa','Q&A',MessageCircleQuestion],['gallery','선교 갤러리',Images],['music','CCM 플레이리스트',Music2],['admin','관리자',Settings]];
 const colors:Record<Theme,string[]>={tropical:['#2A5A3B','#5B8C5A','#F4B41A','#F9F7F1'],ocean:['#1b4965','#62b6cb','#fe6d73','#eef5db'],youth:['#ffb703','#fb8500','#023047','#fafafa'],pastel:['#ffb7b2','#e0c3fc','#ffd1dc','#fff9f9']};
 const read=<T,>(k:string,d:T):T=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch{return d}};
 const put=(k:string,v:unknown)=>localStorage.setItem(k,JSON.stringify(v));
