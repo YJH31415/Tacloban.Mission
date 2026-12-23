@@ -34,3 +34,5 @@
 @media(max-width:700px){.topbar{top:10px;padding:0 12px}.glass-nav{min-height:56px;padding:7px 9px;gap:12px;border-radius:19px}.glass-nav .glass-icon{width:40px;height:40px}.glass-nav .wordmark{font-size:23px}.glass-nav .flight-link{padding:9px 11px}.drawer.glass-drawer{width:min(370px,91vw);border-radius:0 25px 25px 0}.dock{background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(240,248,242,.42)),radial-gradient(ellipse at var(--sun-x) var(--sun-y),var(--sun-color),transparent 70%),rgba(245,250,246,.68)}}
 @media(prefers-reduced-motion:reduce){.glass-drawer .nav,.glass-nav{transition:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass-nav,.drawer.glass-drawer,.dock{background:rgba(239,246,239,.94)}}
+
+.glass-nav .wordmark{color:#173a27;text-shadow:0 1px 8px rgba(255,255,255,.55)}
