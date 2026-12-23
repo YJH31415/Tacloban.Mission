@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Info,ClipboardList,Plane,MapPin,CalendarDays,Backpack,Languages,MessageCircleQuestion,Images,Music2,Phone,Settings,CloudSun,ChevronLeft,ChevronRight,ArrowRight,WifiOff,Check,ShieldCheck,Heart,Church,Globe2,Play} from 'lucide-react';
 import Header from './components/layout/Header';
+import {useSolarGlass} from './hooks/useSolarGlass';
 import SideMenu from './components/layout/SideMenu';
 import BottomDock from './components/layout/BottomDock';
 import MapView from './components/common/MapView';
@@ -11,6 +12,7 @@ const read=<T,>(k:string,d:T):T=>{try{return JSON.parse(localStorage.getItem(k)|
 const put=(k:string,v:unknown)=>localStorage.setItem(k,JSON.stringify(v));
 
 export default function App(){
+useSolarGlass();
 const pageFromHash=():Page=>{const candidate=window.location.hash.replace(/^#\/?/,'') as Page;return validPages.includes(candidate)?candidate:'home'};
 const [page,setPage]=useState<Page>(()=>pageFromHash()),[navDepth,setNavDepth]=useState(0),[drawer,setDrawer]=useState(false),[theme,setTheme]=useState<Theme>(()=>read('tm-theme','tropical'));
 useEffect(()=>{if(!window.history.state?.page){window.history.replaceState({page:pageFromHash(),depth:0},'',window.location.href)}const syncLocation=()=>{const state=window.history.state;const next=state?.page as Page|undefined;setPage(next&&validPages.includes(next)?next:pageFromHash());setNavDepth(Math.max(0,Number(state?.depth)||0));setDrawer(false);window.scrollTo(0,0)};window.addEventListener('popstate',syncLocation);window.addEventListener('hashchange',syncLocation);return()=>{window.removeEventListener('popstate',syncLocation);window.removeEventListener('hashchange',syncLocation)}},[]);
