@@ -28,6 +28,7 @@ const target=direction==='krw-php'?'PHP':'KRW';
 const format=(value:number)=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(value);
 const displayRate=rate===null?null:(direction==='krw-php'?rate:1/rate);
 const refreshRate=async()=>{setLoading(true);setError('');try{const response=await fetch('https://api.frankfurter.dev/v1/latest?base=KRW&symbols=PHP');if(!response.ok)throw new Error('환율 정보를 가져오지 못했습니다.');const data:{date?:string;rates?:{PHP?:number}}=await response.json();const nextRate=data.rates?.PHP;if(typeof nextRate!=='number'||!Number.isFinite(nextRate)||nextRate<=0)throw new Error('응답에서 KRW/PHP 환율을 확인할 수 없습니다.');setRate(nextRate);setRateDate(data.date||'');}catch(e){setError(e instanceof Error?e.message:'환율 조회 중 오류가 발생했습니다.');}finally{setLoading(false)}};
+useEffect(()=>{void refreshRate()},[]);
 const swapDirection=()=>{if(converted!==null)setAmount(String(Number(converted.toFixed(2))));setDirection(v=>v==='krw-php'?'php-krw':'krw-php')};
 return <div className="currency-converter">
   <div className="currency-intro"><span className="currency-kicker">CURRENCY EXCHANGE</span><p>여행 중 필요한 금액을 간편하게 계산하세요.</p></div>
