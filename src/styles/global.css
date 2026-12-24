@@ -123,3 +123,47 @@
 @media(max-width:700px){.flight-ticket-route{padding:20px 15px 16px;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:8px}.flight-airport strong{font-size:17px}.flight-airport small{font-size:10px}.flight-ticket-details{grid-template-columns:repeat(2,minmax(0,1fr));padding:15px}.flight-direction-heading h2{font-size:18px}}
 
 .currency-rate-status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.currency-rate-status .muted{font-size:12px}.currency-error{color:#b42318;font-size:13px;margin:8px 0}.currency-converter button:disabled{opacity:.6;cursor:wait}
+
+
+/* Travel currency converter */
+.currency-section{padding:clamp(20px,4vw,34px);overflow:hidden}
+.currency-section>h2{margin-bottom:20px}
+.currency-converter{max-width:650px;margin:0 auto}
+.currency-intro{margin:0 0 15px}
+.currency-kicker{font-size:9px;font-weight:900;letter-spacing:2.2px;color:var(--secondary)}
+.currency-intro p{margin:5px 0 0;color:#7c897f;font-size:13px}
+.currency-card{position:relative;overflow:hidden;padding:clamp(19px,4vw,30px);border:1px solid rgba(255,255,255,.16);border-radius:25px;background:radial-gradient(ellipse at 100% 0%,rgba(125,171,125,.24),transparent 42%),linear-gradient(145deg,#173d2a,#244d35 58%,#183b29);color:#f8f7ed;box-shadow:0 18px 42px rgba(24,59,39,.18),inset 0 1px rgba(255,255,255,.12)}
+.currency-card:after{content:"";position:absolute;right:-60px;bottom:-115px;width:260px;height:260px;border:1px solid rgba(255,255,255,.07);border-radius:50%;box-shadow:0 0 0 25px rgba(255,255,255,.025),0 0 0 55px rgba(255,255,255,.02);pointer-events:none}
+.currency-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.15)}
+.currency-card-head>div{display:grid;gap:5px}
+.currency-card-head>div span{font-size:9px;letter-spacing:1.8px;color:#b8d0ba;font-weight:800}
+.currency-card-head>div b{font-size:12px;color:#f1f3e9}
+.currency-card-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16);font-size:16px;font-weight:800;color:#f4d58a}
+.currency-field{padding:21px 0 15px}
+.currency-field label{display:block;margin-bottom:10px;color:#c7d8c8;font-size:12px;font-weight:700}
+.currency-amount-row{display:flex;align-items:center;gap:12px;min-width:0}
+.currency-amount-row input,.currency-amount-row strong{width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;color:#fff;font-size:clamp(29px,6vw,43px);font-weight:750;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.currency-amount-row input{appearance:textfield;-moz-appearance:textfield}
+.currency-amount-row input::-webkit-inner-spin-button,.currency-amount-row input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.currency-amount-row input:focus-visible{border-radius:5px;box-shadow:0 2px 0 #f1ca70}
+.currency-amount-row input::placeholder{color:#9fb4a2}
+.currency-amount-row strong{display:block;overflow-wrap:anywhere}
+.currency-code{flex:none;padding:8px 11px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.09);color:#f4d58a;font-size:12px;font-weight:800;letter-spacing:.5px}
+.currency-field>small{display:block;margin-top:7px;color:#a9c0ad;font-size:11px}
+.currency-swap-row{display:flex;align-items:center;gap:12px}
+.currency-swap-row>span{height:1px;flex:1;background:rgba(255,255,255,.14)}
+.currency-swap{width:38px;height:38px;flex:none;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:#f2d58f;color:#25452e;font-size:22px;font-weight:800;cursor:pointer;transition:transform .2s,background .2s}
+.currency-swap:hover{transform:rotate(180deg);background:#ffe5a9}
+.currency-output{padding-bottom:17px}
+.currency-output .currency-amount-row strong{color:#f5d78f}
+.currency-rate-line{padding:12px 13px;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:rgba(255,255,255,.07);color:#d5e2d5;font-size:11px;font-variant-numeric:tabular-nums}
+.currency-card .currency-error{color:#ffd0c8;font-size:12px}
+.currency-refresh{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:15px;padding:14px 18px;border:0;border-radius:13px;background:linear-gradient(110deg,#f2d58f,#e9bd62);color:#263d2b;font-size:13px;font-weight:850;cursor:pointer;box-shadow:0 7px 18px rgba(5,20,10,.15);transition:transform .2s,filter .2s}
+.currency-refresh:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.04)}
+.currency-refresh:disabled{opacity:.75;cursor:wait}
+.currency-refresh>span{font-size:19px;line-height:1}
+.currency-refresh .currency-spinner{animation:currencySpin .8s linear infinite}
+@keyframes currencySpin{to{transform:rotate(360deg)}}
+.currency-disclaimer{margin:12px 2px 0;color:#8a968c;font-size:10px;line-height:1.7}
+@media(max-width:480px){.currency-section{padding:19px 15px}.currency-card{border-radius:20px;padding:18px}.currency-card-icon{width:42px;height:42px}.currency-amount-row input,.currency-amount-row strong{font-size:30px}.currency-code{padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){.currency-swap,.currency-refresh{transition:none}.currency-refresh .currency-spinner{animation:none}}
