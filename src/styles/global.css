@@ -221,15 +221,16 @@
 .settings-info-list dt{color:#829086;font-size:12px}
 .settings-info-list dd{margin:0;color:#35483a;font-size:12px;font-weight:750;text-align:right;overflow-wrap:anywhere}
 .settings-panel>h3{margin:20px 0 10px;color:#3d5143;font-size:14px}
-.settings-history{display:grid;gap:12px;margin:0;padding:0;list-style:none}
-.settings-history li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:start;font-size:12px;line-height:1.6}
-.settings-history li b{color:var(--primary);font-variant-numeric:tabular-nums}
-.settings-history li span{color:#657469}
+.settings-history{display:grid;gap:16px;margin:0;padding:0;list-style:none}
+.settings-history-day{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:start}
+.settings-history-day>b{color:var(--primary);font-size:12px;font-variant-numeric:tabular-nums;line-height:1.7}
+.settings-history-day ul{display:grid;gap:8px;margin:0;padding:0 0 0 16px;color:#657469;font-size:12px;line-height:1.65}
+.settings-history-day ul li{display:list-item;list-style:disc}
 .settings-actions{display:flex;flex-wrap:wrap;gap:9px}
 .settings-actions .btn{flex:1;min-width:190px}
 .btn.danger-outline{border:1px solid #e4c9c5;background:#fff;color:#a44e43}
 .settings-feedback{margin:14px 0 0;padding:12px;border-radius:10px;background:#eef4eb;color:#3e6247;font-size:12px;line-height:1.65}
-@media(max-width:480px){.settings-info-list>div{gap:8px}.settings-history li{grid-template-columns:78px minmax(0,1fr)}.settings-actions{display:grid}.settings-actions .btn{width:100%}}
+@media(max-width:480px){.settings-info-list>div{gap:8px}.settings-history-day{grid-template-columns:78px minmax(0,1fr)}.settings-actions{display:grid}.settings-actions .btn{width:100%}}
 
 /* Settings navigation: desktop tabs and iOS-style mobile list/detail. */
 .settings-layout{display:grid;gap:18px}
