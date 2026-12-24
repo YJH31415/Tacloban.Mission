@@ -353,3 +353,23 @@ html[data-display-mode="dark"] .history-calendar-results h4{color:#b9d8b4}
 html[data-display-mode="dark"] .history-calendar-results ul{color:#d0dbd1}
 html[data-display-mode="dark"] .history-calendar-empty-note{color:#aebdaf}
 @media(max-width:480px){.history-calendar{max-width:100%;padding:10px}.history-calendar-head,.history-calendar-grid{max-width:260px}.history-calendar-grid{gap:2px}.history-calendar-grid>span,.history-calendar-grid>button{border-radius:6px}.history-calendar-day{max-width:32px;font-size:10px}}
+
+
+/* Calendar and selected update details side by side on wider screens. */
+.history-calendar-layout{display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);align-items:stretch;gap:14px}
+.history-calendar-layout>.history-calendar{width:100%;max-width:none;display:flex;flex-direction:column;justify-content:flex-start;padding:14px}
+.history-calendar-layout .history-calendar-head,.history-calendar-layout .history-calendar-grid{max-width:none;width:100%}
+.history-calendar-layout .history-calendar-grid{gap:5px}
+.history-calendar-layout .history-calendar-grid>span,.history-calendar-layout .history-calendar-grid>button{aspect-ratio:auto;height:40px}
+.history-calendar-layout .history-weekdays>span{height:auto;padding:7px 0}
+.history-calendar-layout .history-calendar-day{max-width:42px;font-size:12px}
+.history-calendar-layout>.history-calendar-results{margin:0;min-width:0;min-height:100%;padding:17px}
+.history-calendar-layout>.history-calendar-results h4{font-size:13px}
+.history-calendar-layout>.history-calendar-results ul{font-size:12px;line-height:1.75}
+@media(max-width:700px){
+ .history-calendar-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+ .history-calendar-layout>.history-calendar{max-width:100%}
+ .history-calendar-layout .history-calendar-head,.history-calendar-layout .history-calendar-grid{max-width:320px}
+ .history-calendar-layout .history-calendar-grid>span,.history-calendar-layout .history-calendar-grid>button{height:38px}
+ .history-calendar-layout>.history-calendar-results{min-height:0}
+}
