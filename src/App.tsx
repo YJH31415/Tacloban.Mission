@@ -19,9 +19,10 @@ const updateHistory=[
 ];const read=<T,>(k:string,d:T):T=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch{return d}};
 const put=(k:string,v:unknown)=>localStorage.setItem(k,JSON.stringify(v));
 
-function CurrencyConverter(){
+function CurrencyConverter({siteLanguage}:{siteLanguage:'ko'|'en'}){
+const en=siteLanguage==='en';
 type Currency='KRW'|'PHP'|'USD';
-const currencyNames:Record<Currency,string>={KRW:'대한민국 원화',PHP:'필리핀 페소',USD:'미국 달러'};
+const currencyNames:Record<Currency,string>={KRW:en?'South Korean won':'대한민국 원화',PHP:en?'Philippine peso':'필리핀 페소',USD:en?'US dollar':'미국 달러'};
 const currencySymbols:Record<Currency,string>={KRW:'₩',PHP:'₱',USD:'$'};
 const [rates,setRates]=useState<Record<Currency,number>|null>(null);
 const [rateDate,setRateDate]=useState('');
@@ -39,12 +40,12 @@ const refreshRate=async()=>{
 setLoading(true);setError('');
 try{
 const response=await fetch('https://api.frankfurter.dev/v1/latest?base=KRW&symbols=PHP,USD');
-if(!response.ok)throw new Error('환율 정보를 가져오지 못했습니다.');
+if(!response.ok)throw new Error(en?'Unable to retrieve exchange rates.':'환율 정보를 가져오지 못했습니다.');
 const data:{date?:string;rates?:{PHP?:number;USD?:number}}=await response.json();
 const php=data.rates?.PHP,usd=data.rates?.USD;
-if(typeof php!=='number'||!Number.isFinite(php)||php<=0||typeof usd!=='number'||!Number.isFinite(usd)||usd<=0)throw new Error('응답에서 KRW/PHP/USD 환율을 확인할 수 없습니다.');
+if(typeof php!=='number'||!Number.isFinite(php)||php<=0||typeof usd!=='number'||!Number.isFinite(usd)||usd<=0)throw new Error(en?'The response does not contain valid KRW/PHP/USD rates.':'응답에서 KRW/PHP/USD 환율을 확인할 수 없습니다.');
 setRates({KRW:1,PHP:php,USD:usd});setRateDate(data.date||'');
-}catch(e){setError(e instanceof Error?e.message:'환율 조회 중 오류가 발생했습니다.');}
+}catch(e){setError(e instanceof Error?e.message:en?'An error occurred while retrieving exchange rates.':'환율 조회 중 오류가 발생했습니다.');}
 finally{setLoading(false)}
 };
 useEffect(()=>{void refreshRate()},[]);
@@ -63,13 +64,13 @@ setSource(target);setTarget(source);setSwapRotation(v=>v+180);
 return <div className="currency-converter">
   <div className="currency-intro"><span className="currency-kicker">CURRENCY EXCHANGE</span><p>여행 중 필요한 금액을 간편하게 계산하세요.</p></div>
   <div className="currency-card">
-    <div className="currency-card-head"><div><span>REFERENCE RATE</span><b>{rates===null?'환율 조회 전':rateDate?'기준일 '+rateDate:'환율 조회 완료'}</b></div><span className="currency-card-icon">₩ · ₱ · $</span></div>
+    <div className="currency-card-head"><div><span>REFERENCE RATE</span><b>{rates===null?en?'Rate not loaded':'환율 조회 전':rateDate?en?'As of ':'기준일 '+rateDate:en?'Rates loaded':'환율 조회 완료'}</b></div><span className="currency-card-icon">₩ · ₱ · $</span></div>
     <div className="currency-field"><label htmlFor="currency-amount">보낼 금액</label><div className="currency-amount-row"><input id="currency-amount" type="number" min="0" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} aria-label={source+' 금액'}/><select className="currency-select" aria-label="보내는 통화 선택" value={source} onChange={e=>changeSource(e.target.value as Currency)}>{(['KRW','PHP','USD'] as Currency[]).map(code=><option key={code} value={code}>{currencySymbols[code]} {code}</option>)}</select></div><small>{currencyNames[source]}</small></div>
     <div className="currency-swap-row"><span></span><button type="button" className="currency-swap" onClick={swapDirection} style={{transform:`rotate(${swapRotation}deg)`}} aria-label="환전 방향 바꾸기" title="환전 방향 바꾸기">⇅</button><span></span></div>
     <div className="currency-field currency-output"><label htmlFor="currency-target">받을 통화</label><div className="currency-amount-row"><strong>{converted===null?'—':format(converted)}</strong><select id="currency-target" className="currency-select" aria-label="받는 통화 선택" value={target} onChange={e=>changeTarget(e.target.value as Currency)}>{(['KRW','PHP','USD'] as Currency[]).map(code=><option key={code} value={code}>{currencySymbols[code]} {code}</option>)}</select></div><small>{currencyNames[target]}</small></div>
-    <div className="currency-rate-line">{displayRate===null?'새로고침을 눌러 최신 기준 환율을 불러오세요.':'1 '+source+' = '+format(displayRate)+' '+target}</div>
+    <div className="currency-rate-line">{displayRate===null?en?'Refresh to load the latest reference rates.':'새로고침을 눌러 최신 기준 환율을 불러오세요.':'1 '+source+' = '+format(displayRate)+' '+target}</div>
     {error&&<p className="currency-error" role="alert">{error}</p>}
-    <button type="button" className="currency-refresh" onClick={refreshRate} disabled={loading}><span className={loading?'currency-spinner':''}>↻</span>{loading?'환율 확인 중…':'환율 새로고침'}</button>
+    <button type="button" className="currency-refresh" onClick={refreshRate} disabled={loading}><span className={loading?'currency-spinner':''}>↻</span>{loading?en?'Loading rates…':'환율 확인 중…':en?'Refresh rates':'환율 새로고침'}</button>
   </div>
   <p className="currency-disclaimer">Frankfurter 기준환율을 사용합니다. 은행·환전소의 실제 적용 환율 및 수수료와 다를 수 있습니다.</p>
 </div>;
@@ -95,6 +96,7 @@ const [pwaStatus,setPwaStatus]=useState('상태 확인 중…');
 const [pwaVersion,setPwaVersion]=useState('확인 중');
 const [pwaBusy,setPwaBusy]=useState(false);
 const [pwaMessage,setPwaMessage]=useState('');
+const ui=(ko:string,en:string)=>siteLanguage==='ko'?ko:en;
 
 useEffect(()=>{const c=colors[theme];document.documentElement.style.setProperty('--primary',c[0]);document.documentElement.style.setProperty('--secondary',c[1]);document.documentElement.style.setProperty('--accent',c[2]);document.documentElement.style.setProperty('--page',c[3]);put('tm-theme',theme)},[theme]);
 useEffect(()=>{put('tm-display-mode',displayMode);const root=document.documentElement;const media=window.matchMedia('(prefers-color-scheme: dark)');const apply=()=>{const dark=displayMode==='dark'||(displayMode==='system'&&media.matches);root.dataset.displayMode=dark?'dark':'light';root.style.setProperty('--page',dark?'#111a15':colors[theme][3])};apply();if(displayMode==='system'){media.addEventListener('change',apply);return()=>media.removeEventListener('change',apply)}},[displayMode,theme]);
@@ -165,11 +167,11 @@ const wrap=(title:string,desc:string,body:React.ReactNode)=><section className="
 const upload=(files:FileList|null)=>{if(!files)return;Array.from(files).forEach(file=>{if(!file.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>setGallery(v=>{const n=[...v,String(r.result)];put('tm-gallery',n);return n});r.readAsDataURL(file)})};
 return <div className="app">
 {!online&&<div className="offline"><WifiOff size={14}/> 오프라인 · 저장된 정보만 표시</div>}
-<Header onOpenMenu={()=>setDrawer(true)} onNavigate={go}/>
+<Header siteLanguage={siteLanguage} onOpenMenu={()=>setDrawer(true)} onNavigate={go}/>
 {drawer&&<SideMenu page={page} onNavigate={go} onClose={()=>setDrawer(false)}/ >}
 <main>
 {page==='home'&&<section className="hero" style={bg?{backgroundImage:'linear-gradient(90deg,#102b1dbb,#102b1d22),url('+bg+')'}:{}}><div className="hero-inner"><span className="eyebrow light">PHILIPPINES · LEYTE</span><div className="hero-glass"><i/><h1>{heading}</h1><p>{slogan}</p><small>ONE MISSION · ONE HEART · ONE LOVE</small><div className="hero-buttons"><button className="btn gold" onClick={()=>go('details')}>자세히 보기 <ArrowRight size={16}/></button><button className="btn translucent" onClick={()=>go('apply')}>선교 신청하기</button></div></div><div className="dday"><span>MISSION DEPARTURE</span><strong>{dday}</strong><small>{date||'출국일 미정'}</small></div></div><div className="hero-foot">FAITH · LOVE · SERVICE <span>LEYTE, PHILIPPINES</span></div></section>}
-{page==='details'&&wrap('선교 안내','타클로반에서 함께할 여정을 소개합니다.',<><div className="cards three"><article><MapPin/><small>LOCATION</small><h3>필리핀 타클로반</h3><p>Leyte, Eastern Visayas</p></article><article><CalendarDays/><small>MISSION PERIOD</small><h3>{content.application.period}</h3><p>관리자 공지 기준</p></article><article><Heart/><small>PARTICIPATION FEE</small><h3>{content.application.fee}</h3><p>세부 비용은 신청 안내 참고</p></article></div><div className="surface"><h2>선교 기본 정보</h2><p>{content.application.body}</p></div><div className="surface currency-section"><h2>환율 계산기</h2><CurrencyConverter/></div></>)}
+{page==='details'&&wrap('선교 안내','타클로반에서 함께할 여정을 소개합니다.',<><div className="cards three"><article><MapPin/><small>LOCATION</small><h3>필리핀 타클로반</h3><p>Leyte, Eastern Visayas</p></article><article><CalendarDays/><small>MISSION PERIOD</small><h3>{content.application.period}</h3><p>관리자 공지 기준</p></article><article><Heart/><small>PARTICIPATION FEE</small><h3>{content.application.fee}</h3><p>세부 비용은 신청 안내 참고</p></article></div><div className="surface"><h2>선교 기본 정보</h2><p>{content.application.body}</p></div><div className="surface currency-section"><h2>환율 계산기</h2><CurrencyConverter siteLanguage={siteLanguage}/></div></>)}
 {page==='apply'&&wrap('신청 안내','신청 전 안내 사항을 확인해 주세요.',<><div className="surface"><h2>{content.application.title}</h2><ul><li>기간: {content.application.period}</li><li>장소: {content.application.location}</li><li>비용: {content.application.fee}</li><li>신청 대상: {content.application.audience}</li></ul><p>{content.application.body}</p><h3>준비 사항</h3><p>{content.application.requirements}</p><h3>유의 사항</h3><p>{content.application.notices}</p></div><button className="btn primary full" onClick={()=>content.application.formUrl?window.open(content.application.formUrl,'_blank','noopener,noreferrer'):setNote('관리자 화면에서 신청 Google Form 링크를 등록하세요.')}>신청하기 <ArrowRight size={16}/></button></>)}
 {page==='flight'&&wrap('비행 정보','출발부터 타클로반까지의 이동 경로.',<><MapView large locations={content.flights.flatMap(x=>[{label:'출발: '+(x.fromMapLabel||x.from)+(x.fromGate?' · 게이트 '+x.fromGate:''),role:'출발' as const,lat:Number(x.fromLat),lon:Number(x.fromLon)},{label:'도착: '+(x.toMapLabel||x.to)+(x.toGate?' · 게이트 '+x.toGate:''),role:'도착' as const,lat:Number(x.toLat),lon:Number(x.toLon)},...(x.hasStopover?[{label:'경유: '+(x.stopoverMapLabel||x.stopover)+(x.stopoverGate?' · 탑승 게이트 '+x.stopoverGate:''),role:'경유' as const,lat:Number(x.stopoverLat),lon:Number(x.stopoverLon)}]:[])].filter(p=>p.label.split(': ')[1]&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)))}/><div className="flight-ticket-groups">{(['outbound','return'] as const).map(direction=><section className={`flight-direction ${direction}`} key={direction}><div className="flight-direction-heading"><span>{direction==='outbound'?'OUTBOUND':'RETURN'}</span><h2><Plane size={20}/> {direction==='outbound'?'가는 항공편':'돌아오는 항공편'}</h2></div>{content.flights.filter(x=>x.direction===direction).map(x=><div className="flight-itinerary" key={x.id}>{(x.hasStopover?[{leg:1,from:x.from,to:x.stopover,airline:x.airline,flightNo:x.flightNo,depart:x.depart,arrive:x.stopoverArrive,fromGate:x.fromGate,toGate:''},{leg:2,from:x.stopover,to:x.to,airline:x.stopoverAirline||'',flightNo:x.stopoverFlightNo,depart:x.stopoverDepart,arrive:x.arrive,fromGate:x.stopoverGate,toGate:x.toGate}]:[{leg:1,from:x.from,to:x.to,airline:x.airline,flightNo:x.flightNo,depart:x.depart,arrive:x.arrive,fromGate:x.fromGate,toGate:x.toGate}]).map(segment=><article className="flight-ticket" key={segment.leg}><div className="flight-ticket-top"><span>{direction==='outbound'?'가는 항공편':'돌아오는 항공편'} · {x.hasStopover?`${segment.leg}구간`:'직항'}</span><span>BOARDING PASS</span></div><div className="flight-ticket-route"><div className="flight-airport"><strong>{segment.from||'출발지 미정'}</strong><small>출발 공항</small></div><div className="flight-route-track"><Plane size={21}/><i/></div><div className="flight-airport destination"><strong>{segment.to||'도착지 미정'}</strong><small>도착 공항</small></div></div><div className="flight-ticket-details"><div><small>항공사</small><b>{segment.airline||'미정'}</b></div><div><small>항공편명</small><b>{segment.flightNo||'미정'}</b></div><div><small>출발</small><b>{segment.depart||'미정'}</b></div><div><small>도착</small><b>{segment.arrive||'미정'}</b></div><div><small>출발 게이트</small><b>{segment.fromGate||'미정'}</b></div><div><small>도착 게이트</small><b>{segment.toGate||'미정'}</b></div></div></article>)}{x.hasStopover&&<div className="flight-transfer"><span/><div><b>{x.stopover||'경유지'} 환승</b><small>경유지 도착 {x.stopoverArrive||'미정'} · 다음 항공편 출발 {x.stopoverDepart||'미정'}</small></div><span/></div>}{x.note&&<p className="flight-note">{x.note}</p>}</div>)}{!content.flights.some(x=>x.direction===direction)&&<p className="muted">항공편 정보 추후 등록</p>}</section>)}</div></>)}
 {page==='about'&&wrap('About Tacloban','필리핀 레이테섬의 도시, 타클로반.',<><MapView/><div className="cards three">{content.about.slice().sort((a,b)=>a.order-b.order).map(x=><article key={x.id}>{x.image&&<img className="about-image" src={x.image} alt=""/>}<small>{x.category}</small><h3>{x.title}</h3><p>{x.body}</p></article>)}</div></>)}
@@ -199,5 +201,5 @@ return <div className="app">
 {page==='admin'&&wrap('관리자','사이트 콘텐츠 관리',!admin?<div className="surface login"><ShieldCheck size={36}/><h2>관리자 로그인</h2><p>현재 0000은 로컬 미리보기용 데모 비밀번호이며 실제 인증이 아닙니다.</p><input type="password" placeholder="데모 비밀번호 0000" value={pw} onChange={e=>setPw(e.target.value)}/><button className="btn primary full" onClick={()=>pw==='0000'?(setAdmin(true),setPw('')):setNote('비밀번호를 확인하세요.')}>로그인</button></div>:<><div className="surface admin-home-editor"><h2>홈 화면 설정</h2><label>홈 제목<input value={heading} onChange={e=>setHeading(e.target.value)}/></label><label>슬로건<input value={slogan} onChange={e=>setSlogan(e.target.value)}/></label><label>출국 날짜<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>배경 이미지<input type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0];if(file){const reader=new FileReader();reader.onload=()=>setBg(String(reader.result));reader.readAsDataURL(file)}}}/></label><button className="btn primary" onClick={save}>홈 설정 저장</button></div><AdminPanel value={content} onChange={setContent} notify={setNote} onLogout={()=>setAdmin(false)}/></>)}
 {note&&<div className="notice">{note}<button onClick={()=>setNote('')}>확인</button></div>}
 </main><footer><b>TM<span>·</span></b><p>ONE TEAM · ONE MISSION · ONE HEART</p><small>© {new Date().getFullYear()} TACLOBAN MISSION</small></footer>
-<BottomDock page={page} onNavigate={go}/>
+<BottomDock page={page} siteLanguage={siteLanguage} onNavigate={go}/>
 </div>}
