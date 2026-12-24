@@ -167,7 +167,7 @@ return <div className="app">
 {page==='emergency'&&wrap('비상 연락망','긴급 상황에서는 현지 긴급 번호와 팀 책임자에게 연락하세요.',<div className="cards contacts">{[['선교팀장','번호 미등록'],['담당 목사님','번호 미등록'],['현지 선교사님','번호 미등록'],['주필리핀 대한민국 대사관','공식 연락처 확인'],['현지 병원','번호 미등록'],['현지 경찰','911']].map(v=><a href={v[1]==='911'?'tel:911':undefined} key={v[0]}><Phone/><span><b>{v[0]}</b><small>{v[1]}</small></span><ArrowRight/></a>)}</div>)}
 {page==='weather'&&wrap('날씨','날씨 기능은 추후 개발 예정입니다.',<div className="surface empty"><CloudSun size={48}/><h2>타클로반 현지 날씨</h2><p>기상 API 연결 후 현재 날씨와 예보를 표시합니다.</p></div>)}
 {page==='settings'&&wrap(siteLanguage==='ko'?'설정':'Settings',siteLanguage==='ko'?'사이트 환경과 오프라인 데이터를 관리합니다.':'Manage site preferences and offline data.',<div className="settings-layout">
-  <nav className="settings-tabs" aria-label={siteLanguage==='ko'?'설정 항목':'Settings sections'}>
+  <nav className={`settings-tabs ${settingsSection==='home'?'':'mobile-hidden'}`} aria-label={siteLanguage==='ko'?'설정 항목':'Settings sections'}>
     <button type="button" className={settingsSection==='language'?'active':''} aria-pressed={settingsSection==='language'} onClick={()=>setSettingsSection('language')}><Languages/><span>{siteLanguage==='ko'?'현재 언어 설정':'Language'}</span><ChevronRight/></button>
     <button type="button" className={settingsSection==='about'?'active':''} aria-pressed={settingsSection==='about'} onClick={()=>setSettingsSection('about')}><Info/><span>{siteLanguage==='ko'?'사이트 정보':'About this site'}</span><ChevronRight/></button>
     <button type="button" className={settingsSection==='pwa'?'active':''} aria-pressed={settingsSection==='pwa'} onClick={()=>setSettingsSection('pwa')}><WifiOff/><span>{siteLanguage==='ko'?'오프라인 데이터 및 PWA':'Offline data & PWA'}</span><ChevronRight/></button>
