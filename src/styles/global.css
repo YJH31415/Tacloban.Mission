@@ -206,7 +206,6 @@
 @media(prefers-reduced-motion:reduce){.glass-drawer .drawer-settings{transition:none}}
 
 /* Settings: language, site history and offline PWA controls */
-.settings-stack{display:grid;gap:18px}
 .settings-panel{padding:clamp(18px,3vw,27px)}
 .settings-panel-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
 .settings-panel-heading>svg{flex:none;width:22px;height:22px;color:var(--secondary);margin-top:3px}
@@ -287,7 +286,7 @@ html[data-display-mode="dark"] .settings-tabs>button.active{background:#293b2e;b
 html[data-display-mode="dark"] .settings-tabs>button.active>svg:first-child{color:#a9c9a8}
 html[data-display-mode="dark"] .settings-tabs>button>svg:last-child{color:#a5b5a7}
 html[data-display-mode="dark"] .settings-info-list>div{border-color:#344438}
-html[data-display-mode="dark"] .settings-info-list dt,html[data-display-mode="dark"] .settings-info-list dd,html[data-display-mode="dark"] .settings-history li span,html[data-display-mode="dark"] .settings-panel-heading p,html[data-display-mode="dark"] .settings-hint,html[data-display-mode="dark"] .display-theme-description{color:#b3c1b5}
+html[data-display-mode="dark"] .settings-info-list dt,html[data-display-mode="dark"] .settings-info-list dd,html[data-display-mode="dark"] .settings-panel-heading p,html[data-display-mode="dark"] .settings-hint,html[data-display-mode="dark"] .display-theme-description{color:#b3c1b5}
 html[data-display-mode="dark"] .settings-history li b{color:#b6d5b1}
 html[data-display-mode="dark"] .settings-language-options button,html[data-display-mode="dark"] .display-mode-options>button,html[data-display-mode="dark"] .display-theme-grid>button{background:#223328;border-color:#3a5140;color:#e1ebe1}
 html[data-display-mode="dark"] .settings-language-options button.selected,html[data-display-mode="dark"] .display-mode-options>button.selected,html[data-display-mode="dark"] .display-theme-grid>button.chosen{background:#304735;border-color:#739b75}
