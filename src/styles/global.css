@@ -196,3 +196,11 @@
   .scrim{transition:none}
   .scrim.drawer-closing>.drawer.glass-drawer{animation:none}
 }
+
+/* Compact settings shortcut in the upper-left area of the drawer */
+.glass-drawer .drawer-head{display:flex;align-items:flex-start;gap:10px}
+.glass-drawer .drawer-brand{min-width:0;flex:1}
+.glass-drawer .drawer-settings{width:30px;height:30px;flex:none;display:grid;place-items:center;margin-top:2px;padding:0;border:1px solid rgba(255,255,255,.62);border-radius:9px;background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.18));color:#244b34;box-shadow:inset 0 1px rgba(255,255,255,.8),0 3px 10px rgba(20,50,30,.08);transition:background .2s ease,transform .2s ease}
+.glass-drawer .drawer-settings:hover{background:rgba(255,255,255,.72);transform:rotate(18deg)}
+.glass-drawer .drawer-settings:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.glass-drawer .drawer-settings{transition:none}}
