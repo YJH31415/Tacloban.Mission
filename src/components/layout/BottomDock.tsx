@@ -1,5 +1,4 @@
 import {Home,CalendarDays,Backpack,Phone} from 'lucide-react';
 import type {Page} from '../../app/navigation';
-type Props={page:Page;onNavigate:(page:Page)=>void};
-const items=[[Home,'홈','home'],[CalendarDays,'일정','schedule'],[Backpack,'준비물','packing'],[Phone,'긴급','emergency']] as const;
-export default function BottomDock({page,onNavigate}:Props){return <nav className="dock" aria-label="빠른 메뉴">{items.map(([Icon,label,id])=><button className={page===id?'on':''} onClick={()=>onNavigate(id)} key={id}><Icon size={19}/><small>{label}</small></button>)}</nav>}
+type Props={page:Page;onNavigate:(page:Page)=>void;siteLanguage:'ko'|'en'};
+export default function BottomDock({page,onNavigate,siteLanguage}:Props){const items=[[Home,siteLanguage==='ko'?'홈':'Home','home'],[CalendarDays,siteLanguage==='ko'?'일정':'Schedule','schedule'],[Backpack,siteLanguage==='ko'?'준비물':'Packing','packing'],[Phone,siteLanguage==='ko'?'긴급':'Emergency','emergency']] as const;return <nav className="dock" aria-label={siteLanguage==='ko'?'빠른 메뉴':'Quick navigation'}>{items.map(([Icon,label,id])=><button className={page===id?'on':''} onClick={()=>onNavigate(id)} key={id}><Icon size={19}/><small>{label}</small></button>)}</nav>}
