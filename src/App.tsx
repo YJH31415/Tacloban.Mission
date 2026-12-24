@@ -65,7 +65,7 @@ return <div className="currency-converter">
   <div className="currency-intro"><span className="currency-kicker">CURRENCY EXCHANGE</span><p>{en?'Convert currencies easily for your trip.':'여행 중 필요한 금액을 간편하게 계산하세요.'}</p></div>
   <div className="currency-card">
     <div className="currency-card-head"><div><span>REFERENCE RATE</span><b>{rates===null?(en?'Rate not loaded':'환율 조회 전'):rateDate?(en?'As of '+rateDate:'기준일 '+rateDate):(en?'Rates loaded':'환율 조회 완료')}</b></div><span className="currency-card-icon">₩ · ₱ · $</span></div>
-    <div className="currency-field"><label htmlFor="currency-amount">{en?'Amount':'보낼 금액'}</label><div className="currency-amount-row"><input id="currency-amount" type="number" min="0" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} aria-label={source+' 금액'}/><select className="currency-select" aria-label={en?'Select source currency':'보내는 통화 선택'} value={source} onChange={e=>changeSource(e.target.value as Currency)}>{(['KRW','PHP','USD'] as Currency[]).map(code=><option key={code} value={code}>{currencySymbols[code]} {code}</option>)}</select></div><small>{currencyNames[source]}</small></div>
+    <div className="currency-field"><label htmlFor="currency-amount">{en?'Amount':'보낼 금액'}</label><div className="currency-amount-row"><input id="currency-amount" type="number" min="0" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} aria-label={source+(en?' amount':' 금액')}/><select className="currency-select" aria-label={en?'Select source currency':'보내는 통화 선택'} value={source} onChange={e=>changeSource(e.target.value as Currency)}>{(['KRW','PHP','USD'] as Currency[]).map(code=><option key={code} value={code}>{currencySymbols[code]} {code}</option>)}</select></div><small>{currencyNames[source]}</small></div>
     <div className="currency-swap-row"><span></span><button type="button" className="currency-swap" onClick={swapDirection} style={{transform:`rotate(${swapRotation}deg)`}} aria-label={en?'Swap currencies':'환전 방향 바꾸기'} title={en?'Swap currencies':'환전 방향 바꾸기'}>⇅</button><span></span></div>
     <div className="currency-field currency-output"><label htmlFor="currency-target">{en?'You receive':'받을 통화'}</label><div className="currency-amount-row"><strong>{converted===null?'—':format(converted)}</strong><select id="currency-target" className="currency-select" aria-label={en?'Select target currency':'받는 통화 선택'} value={target} onChange={e=>changeTarget(e.target.value as Currency)}>{(['KRW','PHP','USD'] as Currency[]).map(code=><option key={code} value={code}>{currencySymbols[code]} {code}</option>)}</select></div><small>{currencyNames[target]}</small></div>
     <div className="currency-rate-line">{displayRate===null?en?'Refresh to load the latest reference rates.':'새로고침을 눌러 최신 기준 환율을 불러오세요.':'1 '+source+' = '+format(displayRate)+' '+target}</div>
@@ -92,8 +92,8 @@ const [settingsSection,setSettingsSection]=useState<'home'|'language'|'display'|
 const [historyView,setHistoryView]=useState<'list'|'calendar'>('list');
 const [historyMonth,setHistoryMonth]=useState('2026-12');
 const [selectedHistoryDate,setSelectedHistoryDate]=useState('2026-12-24');
-const [pwaStatus,setPwaStatus]=useState('상태 확인 중…');
-const [pwaVersion,setPwaVersion]=useState('확인 중');
+const [pwaStatus,setPwaStatus]=useState(()=>siteLanguage==='ko'?'상태 확인 중…':'Checking status…');
+const [pwaVersion,setPwaVersion]=useState(()=>siteLanguage==='ko'?'확인 중':'Checking…');
 const [pwaBusy,setPwaBusy]=useState(false);
 const [pwaMessage,setPwaMessage]=useState('');
 const ui=(ko:string,en:string)=>siteLanguage==='ko'?ko:en;
@@ -119,7 +119,7 @@ const onController=()=>void refreshPwa();
 navigator.serviceWorker?.addEventListener('controllerchange',onController);
 window.addEventListener('online',refreshPwa);
 return()=>{alive=false;navigator.serviceWorker?.removeEventListener('controllerchange',onController);window.removeEventListener('online',refreshPwa)};
-},[]);
+},[siteLanguage]);
 const checkAndUpdatePwa=async()=>{
  if(!navigator.onLine){setPwaMessage(ui('최신 버전 확인 및 업데이트는 인터넷 연결이 필요합니다.','An internet connection is required to check for and install updates.'));return}
  if(!('serviceWorker' in navigator)){setPwaMessage(ui('이 브라우저는 PWA를 지원하지 않습니다.','This browser does not support PWA.'));return}
@@ -149,7 +149,7 @@ const clearOfflineData=async()=>{
 
 const go=(p:Page)=>{if(p==='settings')setSettingsSection('home');if(p===page){setDrawer(false);return}const depth=navDepth+1;setNavDepth(depth);setPage(p);setDrawer(false);window.history.pushState({page:p,depth},'', '#'+p);window.scrollTo(0,0)};
 const d=date?Math.ceil((new Date(date+'T00:00:00').getTime()-new Date(new Date().toDateString()).getTime())/86400000):null;
-const dday=d===null?'날짜 미정':d===0?'D-DAY':d>0?'D-'+d:'D+'+Math.abs(d);
+const dday=d===null?ui('날짜 미정','Date TBD'):d===0?'D-DAY':d>0?'D-'+d:'D+'+Math.abs(d);
 const scheduleDays=[...new Set(content.schedule.map(x=>x.day))].sort((a,b)=>a-b);
 const firstScheduleDay=scheduleDays[0]??1;
 const lastScheduleDay=scheduleDays[scheduleDays.length-1]??1;
