@@ -173,3 +173,26 @@
 .currency-select option{background:#fff;color:#263d2b}
 .currency-output .currency-select{border-color:rgba(245,215,143,.5);background:#385d43}
 @media(max-width:480px){.currency-select{max-width:112px;padding:9px 7px;font-size:11px}}
+
+
+/* Smooth side-menu exit: mirror the drawer's entrance motion. */
+.scrim{
+  transition:background .38s ease,backdrop-filter .38s ease;
+}
+.scrim.drawer-closing{
+  background:rgba(5,17,11,0);
+  -webkit-backdrop-filter:blur(0) saturate(100%);
+  backdrop-filter:blur(0) saturate(100%);
+  pointer-events:none;
+}
+.scrim.drawer-closing>.drawer.glass-drawer{
+  animation:glassDrawerOut .38s cubic-bezier(.4,0,.8,.2) forwards;
+}
+@keyframes glassDrawerOut{
+  from{transform:translateX(0);opacity:1}
+  to{transform:translateX(-102%);opacity:.7}
+}
+@media(prefers-reduced-motion:reduce){
+  .scrim{transition:none}
+  .scrim.drawer-closing>.drawer.glass-drawer{animation:none}
+}
