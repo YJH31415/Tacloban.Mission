@@ -15,15 +15,19 @@ const read=<T,>(k:string,d:T):T=>{try{return JSON.parse(localStorage.getItem(k)|
 const put=(k:string,v:unknown)=>localStorage.setItem(k,JSON.stringify(v));
 
 function CurrencyConverter(){
-const rate=0.04;
+const [rate,setRate]=useState<number|null>(null);
+const [rateDate,setRateDate]=useState('');
+const [loading,setLoading]=useState(false);
+const [error,setError]=useState('');
 const [direction,setDirection]=useState<'krw-php'|'php-krw'>('krw-php');
 const [amount,setAmount]=useState('10000');
 const numeric=Number(amount);
-const converted=Number.isFinite(numeric)&&numeric>=0?(direction==='krw-php'?numeric*rate:numeric/rate):0;
+const converted=rate!==null&&Number.isFinite(numeric)&&numeric>=0?(direction==='krw-php'?numeric*rate:numeric/rate):null;
 const source=direction==='krw-php'?'KRW':'PHP';
 const target=direction==='krw-php'?'PHP':'KRW';
 const format=(value:number)=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(value);
-return <div className="currency-converter"><label className="muted" htmlFor="currency-amount">보낼 금액 ({source})</label><div className="currency-input"><input id="currency-amount" type="number" min="0" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)}/><b>{source}</b></div><button type="button" className="btn secondary" onClick={()=>{setDirection(v=>v==='krw-php'?'php-krw':'krw-php');setAmount(String(converted))}} aria-label="환전 방향 바꾸기">⇅ 원화 ↔ 페소</button><div className="result"><small>{target} 환산 금액</small><strong>{format(converted)} {target}</strong></div></div>;
+const refreshRate=async()=>{setLoading(true);setError('');try{const response=await fetch('https://api.frankfurter.dev/v1/latest?base=KRW&symbols=PHP');if(!response.ok)throw new Error('환율 정보를 가져오지 못했습니다.');const data:{date?:string;rates?:{PHP?:number}}=await response.json();const nextRate=data.rates?.PHP;if(typeof nextRate!=='number'||!Number.isFinite(nextRate)||nextRate<=0)throw new Error('응답에서 KRW/PHP 환율을 확인할 수 없습니다.');setRate(nextRate);setRateDate(data.date||'');}catch(e){setError(e instanceof Error?e.message:'환율 조회 중 오류가 발생했습니다.');}finally{setLoading(false)}};
+return <div className="currency-converter"><div className="currency-rate-status"><span className="muted">{rate===null?'환율을 조회해 주세요':`기준 환율 · 1 KRW = ${rate} PHP`}{rateDate&&` · 기준일 ${rateDate}`}</span><button type="button" className="btn secondary" onClick={refreshRate} disabled={loading}>{loading?'조회 중…':'↻ 환율 새로고침'}</button></div>{error&&<p className="currency-error" role="alert">{error}</p>}<label className="muted" htmlFor="currency-amount">보낼 금액 ({source})</label><div className="currency-input"><input id="currency-amount" type="number" min="0" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)}/><b>{source}</b></div><button type="button" className="btn secondary" onClick={()=>{if(converted!==null)setAmount(String(converted));setDirection(v=>v==='krw-php'?'php-krw':'krw-php')}} aria-label="환전 방향 바꾸기">⇅ 원화 ↔ 페소</button><div className="result"><small>{target} 환산 금액</small><strong>{converted===null?'환율 조회 후 계산됩니다':format(converted)+' '+target}</strong></div><small className="muted">Frankfurter 기준환율 · 은행 및 환전소의 실제 적용 환율과 다를 수 있습니다.</small></div>;
 }
 
 export default function App(){
