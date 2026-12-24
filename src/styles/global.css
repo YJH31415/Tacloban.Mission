@@ -373,3 +373,24 @@ html[data-display-mode="dark"] .history-calendar-empty-note{color:#aebdaf}
  .history-calendar-layout .history-calendar-grid>span,.history-calendar-layout .history-calendar-grid>button{height:38px}
  .history-calendar-layout>.history-calendar-results{min-height:0}
 }
+
+
+/* Keep the selected calendar date visibly filled while it retains keyboard/pointer focus. */
+.history-calendar-day.has-update.selected,
+.history-calendar-day.has-update.selected:focus,
+.history-calendar-day.has-update.selected:focus-visible,
+.history-calendar-day.has-update.selected:active{
+  background-color:var(--primary)!important;
+  border-color:var(--primary)!important;
+  color:#fff!important;
+  box-shadow:0 3px 9px #1d4c3026!important;
+  outline-offset:2px;
+}
+html[data-display-mode="dark"] .history-calendar-day.has-update.selected,
+html[data-display-mode="dark"] .history-calendar-day.has-update.selected:focus,
+html[data-display-mode="dark"] .history-calendar-day.has-update.selected:focus-visible,
+html[data-display-mode="dark"] .history-calendar-day.has-update.selected:active{
+  background-color:#91b88c!important;
+  border-color:#b3d2ad!important;
+  color:#17271b!important;
+}
