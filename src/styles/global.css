@@ -260,3 +260,59 @@
  .settings-mobile-heading>h2{margin:0;color:#304337;font-size:19px}
  .settings-detail>.settings-panel{padding:20px 17px}
 }
+
+/* Display preferences */
+.display-mode-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 22px}
+.display-mode-options>button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:15px 13px;border:1px solid #e0e7de;border-radius:13px;background:#f8faf7;color:#405447;text-align:left}
+.display-mode-options>button>svg{width:20px;height:20px;color:var(--secondary)}
+.display-mode-options>button>b{font-size:13px}
+.display-mode-options>button>small{font-size:10px;color:#879389;line-height:1.45}
+.display-mode-options>button.selected{border-color:var(--secondary);background:#eaf2e8;box-shadow:inset 0 0 0 1px var(--secondary)}
+.display-theme-description{margin:-3px 0 12px;color:#849087;font-size:12px}
+.display-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.display-theme-grid>button{display:grid;gap:8px;padding:12px;border:1px solid #e1e8df;border-radius:13px;background:#fff;color:#405447;text-align:left}
+.display-theme-grid>button.chosen{border-color:var(--secondary);box-shadow:inset 0 0 0 1px var(--secondary),0 3px 12px #1b35240d}
+.display-theme-swatches{display:flex;overflow:hidden;height:34px;border-radius:8px}
+.display-theme-swatches i{flex:1;min-width:0}
+.display-theme-grid>button>b{font-size:13px;text-transform:capitalize}
+.display-theme-grid>button>small{font-size:10px;color:#849087}
+@media(max-width:480px){.display-mode-options{grid-template-columns:1fr}.display-mode-options>button{display:grid;grid-template-columns:24px 1fr;align-items:center;column-gap:10px}.display-mode-options>button>svg{grid-row:span 2}.display-mode-options>button>small{grid-column:2}}
+html[data-display-mode="dark"] body,html[data-display-mode="dark"] .app{background:#101812;color:#e5ece5}
+html[data-display-mode="dark"] .page-title h1,html[data-display-mode="dark"] .page-title p,html[data-display-mode="dark"] .settings-panel-heading h2,html[data-display-mode="dark"] .settings-panel>h3,html[data-display-mode="dark"] .settings-mobile-heading>h2{color:#e3ece3}
+html[data-display-mode="dark"] .surface,html[data-display-mode="dark"] .settings-panel,html[data-display-mode="dark"] .admin-home-editor{background:#1b2920!important;border-color:#304336!important;color:#e0e9e0;box-shadow:0 12px 30px #0003}
+html[data-display-mode="dark"] .settings-tabs{background:#1b2920;border-color:#304336}
+html[data-display-mode="dark"] .settings-tabs>button{color:#c2d0c3}
+html[data-display-mode="dark"] .settings-tabs>button.active{background:#293b2e;border-color:#49644e;color:#f1f5ef}
+html[data-display-mode="dark"] .settings-tabs>button.active>svg:first-child{color:#a9c9a8}
+html[data-display-mode="dark"] .settings-tabs>button>svg:last-child{color:#a5b5a7}
+html[data-display-mode="dark"] .settings-info-list>div{border-color:#344438}
+html[data-display-mode="dark"] .settings-info-list dt,html[data-display-mode="dark"] .settings-info-list dd,html[data-display-mode="dark"] .settings-history li span,html[data-display-mode="dark"] .settings-panel-heading p,html[data-display-mode="dark"] .settings-hint,html[data-display-mode="dark"] .display-theme-description{color:#b3c1b5}
+html[data-display-mode="dark"] .settings-history li b{color:#b6d5b1}
+html[data-display-mode="dark"] .settings-language-options button,html[data-display-mode="dark"] .display-mode-options>button,html[data-display-mode="dark"] .display-theme-grid>button{background:#223328;border-color:#3a5140;color:#e1ebe1}
+html[data-display-mode="dark"] .settings-language-options button.selected,html[data-display-mode="dark"] .display-mode-options>button.selected,html[data-display-mode="dark"] .display-theme-grid>button.chosen{background:#304735;border-color:#739b75}
+html[data-display-mode="dark"] .display-mode-options>button>small,html[data-display-mode="dark"] .display-theme-grid>button>small{color:#b1c0b3}
+html[data-display-mode="dark"] .settings-mobile-heading>button{background:#223328;border-color:#3a5140;color:#e1ebe1}
+html[data-display-mode="dark"] .settings-feedback{background:#263d2c;color:#cfe5ce}
+html[data-display-mode="dark"] .admin-sidebar,html[data-display-mode="dark"] .admin-editor{background:#1b2920!important;border-color:#304336!important;color:#e0e9e0}
+html[data-display-mode="dark"] .admin-sidebar h2,html[data-display-mode="dark"] .admin-heading h1,html[data-display-mode="dark"] .admin-editor label{color:#e0e9e0}
+html[data-display-mode="dark"] .admin-sidebar>button{color:#c2d0c3}
+html[data-display-mode="dark"] .admin-sidebar>button.chosen{background:#304735;border-color:#49644e;color:#e8f1e7}
+html[data-display-mode="dark"] .admin-editor input,html[data-display-mode="dark"] .admin-editor textarea,html[data-display-mode="dark"] .admin-editor select{background:#142119;border-color:#405546;color:#e4ece4}
+html[data-display-mode="dark"] .flight-ticket{background:#1b2920;border-color:#304336}
+html[data-display-mode="dark"] .flight-direction-heading h2,html[data-display-mode="dark"] .flight-airport strong,html[data-display-mode="dark"] .flight-ticket-details b{color:#e0e9e0}
+html[data-display-mode="dark"] .flight-ticket-details{border-color:#405044}
+html[data-display-mode="dark"] footer{background:#142119;color:#b7c7b9}
+html[data-display-mode="dark"] .glass-drawer{background:rgba(25,42,31,.96);color:#e3ece3}
+html[data-display-mode="dark"] .glass-drawer .nav,html[data-display-mode="dark"] .glass-drawer .drawer-settings{color:#e3ece3}
+html[data-display-mode="dark"] .glass-drawer .nav.active{color:#e3ece3}
+html[data-display-mode="dark"] .day-picker button,html[data-display-mode="dark"] .daybar button{background:#223328;border-color:#3a5140;color:#e1ebe1}
+html[data-display-mode="dark"] .timeline-row{border-color:#344438;color:#e0e9e0}
+html[data-display-mode="dark"] .timeline-row small,html[data-display-mode="dark"] .muted{color:#aebdaf}
+html[data-display-mode="dark"] .faq button{color:#e0e9e0;border-color:#344438}
+html[data-display-mode="dark"] .faq p{color:#b9c8ba}
+html[data-display-mode="dark"] .check{color:#e0e9e0;border-color:#344438}
+html[data-display-mode="dark"] .cards article{background:#1b2920;border-color:#304336;color:#e0e9e0}
+html[data-display-mode="dark"] .page-title .eyebrow{color:#a7c5a8}
+html[data-display-mode="dark"] .offline{background:#263d2c;color:#d5e6d5}
+html[data-display-mode="dark"] .notice{background:#263d2c;color:#e0e9e0}
+html[data-display-mode="dark"] input,html[data-display-mode="dark"] textarea,html[data-display-mode="dark"] select{color-scheme:dark}
