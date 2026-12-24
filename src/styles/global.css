@@ -167,3 +167,9 @@
 .currency-disclaimer{margin:12px 2px 0;color:#8a968c;font-size:10px;line-height:1.7}
 @media(max-width:480px){.currency-section{padding:19px 15px}.currency-card{border-radius:20px;padding:18px}.currency-card-icon{width:42px;height:42px}.currency-amount-row input,.currency-amount-row strong{font-size:30px}.currency-code{padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){.currency-swap,.currency-refresh{transition:none}.currency-refresh .currency-spinner{animation:none}}
+
+.currency-select{flex:none;max-width:132px;padding:10px 11px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:#31583f;color:#f4d58a;font-size:12px;font-weight:850;letter-spacing:.3px;cursor:pointer;outline:none}
+.currency-select:focus-visible{box-shadow:0 0 0 2px #f2d58f}
+.currency-select option{background:#fff;color:#263d2b}
+.currency-output .currency-select{border-color:rgba(245,215,143,.5);background:#385d43}
+@media(max-width:480px){.currency-select{max-width:112px;padding:9px 7px;font-size:11px}}
