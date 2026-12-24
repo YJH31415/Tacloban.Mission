@@ -1,4 +1,4 @@
-export type ScheduleItem={id:string;day:number;date:string;time:string;title:string;location:string;description:string};
+export type ScheduleItem={id:string;day:number;date:string;startTime:string;endTime:string;time?:string;title:string;location:string;description:string};
 export type ContentBlock={id:string;category:string;title:string;body:string;image:string;order:number};
 export type PackingItem={id:string;name:string;category:string};
 export type LanguageWord={id:string;language:'en'|'waray';word:string;meaning:string;partOfSpeech:string;pronunciation:string;example:string;category:string};
@@ -16,6 +16,6 @@ export const defaultContent:SiteContent={
  flights:[],songs:[],application:{title:'모집 안내',period:'추후 공지',location:'필리핀 타클로반',fee:'추후 공지',audience:'교회 안내 기준',body:'신청 전 안내 사항을 확인해 주세요.',requirements:'여권, 입국 요건, 여행자 보험을 확인하세요.',notices:'세부 사항은 담당자 공지를 확인하세요.',formUrl:''}
 };
 const key='tm-content-v2';
-export function loadContent():SiteContent{try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved)return {...defaultContent,...saved};const oldItems=JSON.parse(localStorage.getItem('tm-items')||'null');const oldFaq=JSON.parse(localStorage.getItem('tm-faq')||'null');return {...defaultContent,packing:Array.isArray(oldItems)?oldItems.map((name:string)=>({id:id(),name,category:'개인 준비물'})):defaultContent.packing,qa:Array.isArray(oldFaq)?oldFaq.map(([question,answer]:string[])=>({id:id(),question,answer,published:true})):defaultContent.qa}}catch{return defaultContent}}
+export function loadContent():SiteContent{try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved)return {...defaultContent,...saved,schedule:(saved.schedule||[]).map((item:any)=>({...item,startTime:item.startTime||item.time||'',endTime:item.endTime||''}))};const oldItems=JSON.parse(localStorage.getItem('tm-items')||'null');const oldFaq=JSON.parse(localStorage.getItem('tm-faq')||'null');return {...defaultContent,packing:Array.isArray(oldItems)?oldItems.map((name:string)=>({id:id(),name,category:'개인 준비물'})):defaultContent.packing,qa:Array.isArray(oldFaq)?oldFaq.map(([question,answer]:string[])=>({id:id(),question,answer,published:true})):defaultContent.qa}}catch{return defaultContent}}
 export function saveContent(value:SiteContent){localStorage.setItem(key,JSON.stringify(value))}
 export function makeId(){return id()}
