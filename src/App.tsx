@@ -34,7 +34,7 @@ const [swapRotation,setSwapRotation]=useState(0);
 const [amount,setAmount]=useState('10000');
 const numeric=Number(amount);
 const converted=rates&&Number.isFinite(numeric)&&numeric>=0?numeric*rates[target]/rates[source]:null;
-const format=(value:number)=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(value);
+const format=(value:number)=>new Intl.NumberFormat(siteLanguage==='ko'?'ko-KR':'en-US',{maximumFractionDigits:2}).format(value);
 const displayRate=rates?rates[target]/rates[source]:null;
 const refreshRate=async()=>{
 setLoading(true);setError('');
@@ -105,14 +105,14 @@ useEffect(()=>{put('tm-site-language',siteLanguage);document.documentElement.lan
 useEffect(()=>{
 let alive=true;
 const refreshPwa=async()=>{
- if(!('serviceWorker' in navigator)){if(alive)setPwaStatus('이 브라우저는 PWA를 지원하지 않습니다.');return}
+ if(!('serviceWorker' in navigator)){if(alive)setPwaStatus(ui('이 브라우저는 PWA를 지원하지 않습니다.','This browser does not support PWA.'));return}
  try{
   const regs=await navigator.serviceWorker.getRegistrations();
   const keys=await caches.keys();
   const appCaches=keys.filter(k=>k.startsWith('tacloban-static-'));
-  const version=appCaches.sort().at(-1)||'캐시 없음';
-  if(alive){setPwaVersion(version);setPwaStatus(regs.length?'서비스 워커 등록됨':'서비스 워커 미등록');}
- }catch{if(alive)setPwaStatus('오프라인 저장 상태를 확인하지 못했습니다.')}
+  const version=appCaches.sort().at(-1)||ui('캐시 없음','No cache');
+  if(alive){setPwaVersion(version);setPwaStatus(regs.length?ui('서비스 워커 등록됨','Service worker registered'):ui('서비스 워커 미등록','Service worker not registered'));}
+ }catch{if(alive)setPwaStatus(ui('오프라인 저장 상태를 확인하지 못했습니다.','Could not check offline storage status.'))}
 };
 void refreshPwa();
 const onController=()=>void refreshPwa();
@@ -121,29 +121,29 @@ window.addEventListener('online',refreshPwa);
 return()=>{alive=false;navigator.serviceWorker?.removeEventListener('controllerchange',onController);window.removeEventListener('online',refreshPwa)};
 },[]);
 const checkAndUpdatePwa=async()=>{
- if(!navigator.onLine){setPwaMessage('최신 버전 확인 및 업데이트는 인터넷 연결이 필요합니다.');return}
- if(!('serviceWorker' in navigator)){setPwaMessage('이 브라우저는 PWA를 지원하지 않습니다.');return}
- setPwaBusy(true);setPwaMessage('업데이트를 확인하고 있습니다…');
+ if(!navigator.onLine){setPwaMessage(ui('최신 버전 확인 및 업데이트는 인터넷 연결이 필요합니다.','An internet connection is required to check for and install updates.'));return}
+ if(!('serviceWorker' in navigator)){setPwaMessage(ui('이 브라우저는 PWA를 지원하지 않습니다.','This browser does not support PWA.'));return}
+ setPwaBusy(true);setPwaMessage(ui('업데이트를 확인하고 있습니다…','Checking for updates…'));
  try{
   const regs=await navigator.serviceWorker.getRegistrations();
   const reg=regs.find(r=>r.active||r.waiting||r.installing);
-  if(!reg){setPwaMessage('설치된 오프라인 앱이 없습니다. 사이트를 온라인으로 다시 방문해 주세요.');return}
+  if(!reg){setPwaMessage(ui('설치된 오프라인 앱이 없습니다. 사이트를 온라인으로 다시 방문해 주세요.','No offline app is installed. Visit the site online again.'));return}
   await reg.update();
-  if(reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});setPwaMessage('새 버전을 적용하고 있습니다. 잠시 후 페이지가 새로고침됩니다.');}
-  else{setPwaMessage('업데이트 확인 완료. 현재 설치된 버전이 최신으로 확인되었습니다.');}
- }catch{setPwaMessage('업데이트 확인에 실패했습니다. 인터넷 연결을 확인해 주세요.')}
- finally{setPwaBusy(false);try{const keys=await caches.keys();setPwaVersion(keys.filter(k=>k.startsWith('tacloban-static-')).sort().at(-1)||'캐시 없음')}catch{}}
+  if(reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});setPwaMessage(ui('새 버전을 적용하고 있습니다. 잠시 후 페이지가 새로고침됩니다.','Applying the new version. The page will reload shortly.'));}
+  else{setPwaMessage(ui('업데이트 확인 완료. 현재 설치된 버전이 최신으로 확인되었습니다.','Update check complete. The installed version is up to date.'));}
+ }catch{setPwaMessage(ui('업데이트 확인에 실패했습니다. 인터넷 연결을 확인해 주세요.','Could not check for updates. Check your internet connection.'))}
+ finally{setPwaBusy(false);try{const keys=await caches.keys();setPwaVersion(keys.filter(k=>k.startsWith('tacloban-static-')).sort().at(-1)||ui('캐시 없음','No cache'))}catch{}}
 };
 const clearOfflineData=async()=>{
- if(!window.confirm('저장된 오프라인 데이터를 모두 삭제할까요? 삭제 후에는 온라인 연결 전까지 사이트를 사용할 수 없습니다.'))return;
+ if(!window.confirm(ui('저장된 오프라인 데이터를 모두 삭제할까요? 삭제 후에는 온라인 연결 전까지 사이트를 사용할 수 없습니다.','Delete all saved offline data? The site will be unavailable offline until you visit it online again.')))return;
  setPwaBusy(true);setPwaMessage('');
  try{
   const keys=await caches.keys();
   await Promise.all(keys.filter(k=>k.startsWith('tacloban-static-')).map(k=>caches.delete(k)));
   if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}
-  setPwaVersion('캐시 없음');setPwaStatus('오프라인 데이터 삭제됨');
-  setPwaMessage('오프라인 데이터와 서비스 워커 등록을 삭제했습니다. 다시 오프라인으로 사용하려면 온라인 상태에서 사이트를 방문해야 합니다.');
- }catch{setPwaMessage('오프라인 데이터 삭제 중 오류가 발생했습니다.')}
+  setPwaVersion(ui('캐시 없음','No cache'));setPwaStatus(ui('오프라인 데이터 삭제됨','Offline data deleted'));
+  setPwaMessage(ui('오프라인 데이터와 서비스 워커 등록을 삭제했습니다. 다시 오프라인으로 사용하려면 온라인 상태에서 사이트를 방문해야 합니다.','Offline data and service worker registrations were deleted. Visit the site while online to enable offline use again.'));
+ }catch{setPwaMessage(ui('오프라인 데이터 삭제 중 오류가 발생했습니다.','An error occurred while deleting offline data.'))}
  finally{setPwaBusy(false)}
 };
 
