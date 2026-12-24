@@ -10,6 +10,28 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(console.error)
+    let hadController = Boolean(navigator.serviceWorker.controller)
+    let refreshing = false
+
+    // Reload an already-open PWA once an updated worker takes control.
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || refreshing) return
+      refreshing = true
+      window.location.reload()
+    })
+
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, {
+      updateViaCache: 'none',
+    }).then((registration) => {
+      // Check immediately, periodically, and whenever connectivity returns.
+      void registration.update().catch(() => {})
+      window.setInterval(() => {
+        if (navigator.onLine) void registration.update().catch(() => {})
+      }, 60 * 60 * 1000)
+
+      window.addEventListener('online', () => {
+        void registration.update().catch(() => {})
+      })
+    }).catch(console.error)
   })
 }
