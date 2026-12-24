@@ -230,3 +230,32 @@
 .btn.danger-outline{border:1px solid #e4c9c5;background:#fff;color:#a44e43}
 .settings-feedback{margin:14px 0 0;padding:12px;border-radius:10px;background:#eef4eb;color:#3e6247;font-size:12px;line-height:1.65}
 @media(max-width:480px){.settings-info-list>div{gap:8px}.settings-history li{grid-template-columns:78px minmax(0,1fr)}.settings-actions{display:grid}.settings-actions .btn{width:100%}}
+
+/* Settings navigation: desktop tabs and iOS-style mobile list/detail. */
+.settings-layout{display:grid;gap:18px}
+.settings-tabs{display:flex;gap:9px;padding:7px;border:1px solid #e2e9e0;border-radius:16px;background:#f4f7f2}
+.settings-tabs>button{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;padding:13px 14px;border:1px solid transparent;border-radius:11px;background:transparent;color:#5d7062;font-size:13px;font-weight:750;transition:background .18s,border-color .18s,color .18s}
+.settings-tabs>button>svg:first-child{width:17px;height:17px;flex:none}
+.settings-tabs>button>svg:last-child{width:14px;height:14px;opacity:.45;flex:none}
+.settings-tabs>button.active{border-color:#d7e3d4;background:#fff;color:var(--primary);box-shadow:0 3px 12px rgba(31,66,42,.07)}
+.settings-detail{min-width:0}
+.settings-detail>.settings-panel{margin:0}
+.settings-mobile-heading{display:none}
+@media(min-width:701px){
+ .settings-tabs>button{justify-content:flex-start}
+ .settings-tabs>button>svg:last-child{margin-left:auto}
+}
+@media(max-width:700px){
+ .settings-layout{display:block}
+ .settings-tabs{display:grid;gap:0;padding:0 15px;border:1px solid #e4e8e3;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(30,55,35,.045)}
+ .settings-tabs>button{justify-content:flex-start;gap:12px;min-height:58px;padding:13px 2px;border:0;border-bottom:1px solid #edf0ec;border-radius:0;background:transparent;text-align:left;color:#293b2f;font-size:14px}
+ .settings-tabs>button:last-child{border-bottom:0}
+ .settings-tabs>button>svg:first-child{width:19px;height:19px;color:#6f8c74}
+ .settings-tabs>button>svg:last-child{margin-left:auto;width:17px;height:17px;color:#a0aaa1;opacity:1}
+ .settings-tabs>button.active{background:transparent;border-color:#edf0ec;box-shadow:none;color:#293b2f}
+ .settings-tabs>button.active>svg:first-child{color:var(--primary)}
+ .settings-detail .settings-mobile-heading{display:flex;align-items:center;gap:9px;margin:0 0 15px}
+ .settings-mobile-heading>button{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #e4e9e2;border-radius:10px;background:#fff;color:#405747}
+ .settings-mobile-heading>h2{margin:0;color:#304337;font-size:19px}
+ .settings-detail>.settings-panel{padding:20px 17px}
+}
