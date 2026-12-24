@@ -162,7 +162,7 @@ const historyDaysInMonth=new Date(historyYear,historyMonthNumber,0).getDate();
 const historyCalendarCells=[...Array(historyFirstWeekday).fill(null),...Array.from({length:historyDaysInMonth},(_,i)=>i+1)];
 const historyDates=new Set(updateHistory.map(x=>x.date));
 const historySelected=updateHistory.find(x=>x.date===selectedHistoryDate);
-const save=()=>{put('tm-heading',heading);put('tm-slogan',slogan);put('tm-date',date);put('tm-apply',applyUrl);put('tm-mission',mission);put('tm-flight',flight);put('tm-faq',faqList);setNote('이 브라우저에 저장했습니다. 모든 팀원에게 공유하려면 Supabase 연결이 필요합니다.')};
+const save=()=>{put('tm-heading',heading);put('tm-slogan',slogan);put('tm-date',date);put('tm-apply',applyUrl);put('tm-mission',mission);put('tm-flight',flight);put('tm-faq',faqList);setNote(ui('이 브라우저에 저장했습니다. 모든 팀원에게 공유하려면 Supabase 연결이 필요합니다.','Saved in this browser. A Supabase connection is required to share changes with the team.'))};
 const wrap=(title:string,desc:string,body:React.ReactNode)=><section className="page"><div className="page-title"><span className="eyebrow">TACLOBAN MISSION</span><h1>{title}</h1><p>{desc}</p></div>{body}</section>;
 const upload=(files:FileList|null)=>{if(!files)return;Array.from(files).forEach(file=>{if(!file.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>setGallery(v=>{const n=[...v,String(r.result)];put('tm-gallery',n);return n});r.readAsDataURL(file)})};
 return <div className="app">
