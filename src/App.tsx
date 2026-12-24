@@ -81,8 +81,60 @@ const [checked,setChecked]=useState<string[]>(()=>read('tm-checks',[])),[items,s
 const [lang,setLang]=useState<'en'|'waray'>('en'),[day,setDay]=useState(0),[faq,setFaq]=useState<number|null>(0),[gallery,setGallery]=useState<string[]>(()=>read('tm-gallery',[]));
 const [admin,setAdmin]=useState(false),[pw,setPw]=useState(''),[note,setNote]=useState(''),[newItem,setNewItem]=useState(''),[applyUrl,setApplyUrl]=useState(()=>read('tm-apply','')),[mission,setMission]=useState(()=>read('tm-mission','필리핀 레이테섬 타클로반에서 진행하는 단기 선교입니다. 세부 일정과 장소, 비용은 확정 후 공지합니다.')),[flight,setFlight]=useState(()=>read('tm-flight','항공사, 항공편, 출발 및 도착 시각을 확정 후 입력합니다.'));
 const [online,setOnline]=useState(navigator.onLine),[faqList,setFaqList]=useState<string[][]>(()=>read('tm-faq',[['여권은 어떻게 준비하나요?','출국 전 여권 유효기간과 필리핀 입국 요건을 공식 안내에서 확인하세요.'],['현지 언어는 무엇인가요?','와라이어, 필리핀어, 영어가 사용됩니다.'],['준비물은 어디서 확인하나요?','준비물 페이지에서 체크리스트를 확인할 수 있습니다.']]));
+const [siteLanguage,setSiteLanguage]=useState<'ko'|'en'>(()=>read('tm-site-language','ko'));
+const [pwaStatus,setPwaStatus]=useState('상태 확인 중…');
+const [pwaVersion,setPwaVersion]=useState('확인 중');
+const [pwaBusy,setPwaBusy]=useState(false);
+const [pwaMessage,setPwaMessage]=useState('');
+
 useEffect(()=>{const c=colors[theme];document.documentElement.style.setProperty('--primary',c[0]);document.documentElement.style.setProperty('--secondary',c[1]);document.documentElement.style.setProperty('--accent',c[2]);document.documentElement.style.setProperty('--page',c[3]);put('tm-theme',theme)},[theme]);
 useEffect(()=>{const f=()=>setOnline(navigator.onLine);window.addEventListener('online',f);window.addEventListener('offline',f);return()=>{window.removeEventListener('online',f);window.removeEventListener('offline',f)}},[]);
+useEffect(()=>{put('tm-site-language',siteLanguage);document.documentElement.lang=siteLanguage},[siteLanguage]);
+useEffect(()=>{
+let alive=true;
+const refreshPwa=async()=>{
+ if(!('serviceWorker' in navigator)){if(alive)setPwaStatus('이 브라우저는 PWA를 지원하지 않습니다.');return}
+ try{
+  const regs=await navigator.serviceWorker.getRegistrations();
+  const keys=await caches.keys();
+  const appCaches=keys.filter(k=>k.startsWith('tacloban-static-'));
+  const version=appCaches.sort().at(-1)||'캐시 없음';
+  if(alive){setPwaVersion(version);setPwaStatus(regs.length?'서비스 워커 등록됨':'서비스 워커 미등록');}
+ }catch{if(alive)setPwaStatus('오프라인 저장 상태를 확인하지 못했습니다.')}
+};
+void refreshPwa();
+const onController=()=>void refreshPwa();
+navigator.serviceWorker?.addEventListener('controllerchange',onController);
+window.addEventListener('online',refreshPwa);
+return()=>{alive=false;navigator.serviceWorker?.removeEventListener('controllerchange',onController);window.removeEventListener('online',refreshPwa)};
+},[]);
+const checkAndUpdatePwa=async()=>{
+ if(!navigator.onLine){setPwaMessage('최신 버전 확인 및 업데이트는 인터넷 연결이 필요합니다.');return}
+ if(!('serviceWorker' in navigator)){setPwaMessage('이 브라우저는 PWA를 지원하지 않습니다.');return}
+ setPwaBusy(true);setPwaMessage('업데이트를 확인하고 있습니다…');
+ try{
+  const regs=await navigator.serviceWorker.getRegistrations();
+  const reg=regs.find(r=>r.active||r.waiting||r.installing);
+  if(!reg){setPwaMessage('설치된 오프라인 앱이 없습니다. 사이트를 온라인으로 다시 방문해 주세요.');return}
+  await reg.update();
+  if(reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});setPwaMessage('새 버전을 적용하고 있습니다. 잠시 후 페이지가 새로고침됩니다.');}
+  else{setPwaMessage('업데이트 확인 완료. 현재 설치된 버전이 최신으로 확인되었습니다.');}
+ }catch{setPwaMessage('업데이트 확인에 실패했습니다. 인터넷 연결을 확인해 주세요.')}
+ finally{setPwaBusy(false);try{const keys=await caches.keys();setPwaVersion(keys.filter(k=>k.startsWith('tacloban-static-')).sort().at(-1)||'캐시 없음')}catch{}}
+};
+const clearOfflineData=async()=>{
+ if(!window.confirm('저장된 오프라인 데이터를 모두 삭제할까요? 삭제 후에는 온라인 연결 전까지 사이트를 사용할 수 없습니다.'))return;
+ setPwaBusy(true);setPwaMessage('');
+ try{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(k=>k.startsWith('tacloban-static-')).map(k=>caches.delete(k)));
+  if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}
+  setPwaVersion('캐시 없음');setPwaStatus('오프라인 데이터 삭제됨');
+  setPwaMessage('오프라인 데이터와 서비스 워커 등록을 삭제했습니다. 다시 오프라인으로 사용하려면 온라인 상태에서 사이트를 방문해야 합니다.');
+ }catch{setPwaMessage('오프라인 데이터 삭제 중 오류가 발생했습니다.')}
+ finally{setPwaBusy(false)}
+};
+
 const go=(p:Page)=>{if(p===page){setDrawer(false);return}const depth=navDepth+1;setNavDepth(depth);setPage(p);setDrawer(false);window.history.pushState({page:p,depth},'', '#'+p);window.scrollTo(0,0)};
 const d=date?Math.ceil((new Date(date+'T00:00:00').getTime()-new Date(new Date().toDateString()).getTime())/86400000):null;
 const dday=d===null?'날짜 미정':d===0?'D-DAY':d>0?'D-'+d:'D+'+Math.abs(d);
@@ -113,7 +165,11 @@ return <div className="app">
 {page==='music'&&wrap('CCM 플레이리스트','관리자가 등록한 찬양을 감상합니다.',<div className="music-list">{content.songs.map(song=><article className="surface song-card" key={song.id}>{song.cover?<MediaAsset src={song.cover} kind="image" className="song-cover" alt={song.title}/>:<div className="song-cover album"><Music2/></div>}<div className="song-info"><h2>{song.title}</h2><p>{song.composer&&'작곡: '+song.composer}{song.artist?' · '+song.artist:''}</p>{song.lyricist&&<small>작사: {song.lyricist}</small>}{song.audio&&<MediaAsset src={song.audio} kind="audio"/>}{song.lyrics&&<details><summary>가사 보기</summary><p className="lyrics">{song.lyrics}</p></details>}</div></article>)}{!content.songs.length&&<div className="surface empty"><Music2 size={42}/><h2>등록된 찬양이 없습니다.</h2><p>관리자 모드에서 곡을 추가할 수 있습니다.</p></div>}</div>)}
 {page==='emergency'&&wrap('비상 연락망','긴급 상황에서는 현지 긴급 번호와 팀 책임자에게 연락하세요.',<div className="cards contacts">{[['선교팀장','번호 미등록'],['담당 목사님','번호 미등록'],['현지 선교사님','번호 미등록'],['주필리핀 대한민국 대사관','공식 연락처 확인'],['현지 병원','번호 미등록'],['현지 경찰','911']].map(v=><a href={v[1]==='911'?'tel:911':undefined} key={v[0]}><Phone/><span><b>{v[0]}</b><small>{v[1]}</small></span><ArrowRight/></a>)}</div>)}
 {page==='weather'&&wrap('날씨','날씨 기능은 추후 개발 예정입니다.',<div className="surface empty"><CloudSun size={48}/><h2>타클로반 현지 날씨</h2><p>기상 API 연결 후 현재 날씨와 예보를 표시합니다.</p></div>)}
-{page==='settings'&&wrap('설정','사이트 설정 화면입니다.',<div className="surface settings-empty" aria-label="설정 화면"/>)}
+{page==='settings'&&wrap(siteLanguage==='ko'?'설정':'Settings',siteLanguage==='ko'?'사이트 환경과 오프라인 데이터를 관리합니다.':'Manage site preferences and offline data.',<div className="settings-stack">
+<section className="surface settings-panel"><div className="settings-panel-heading"><Languages/><div><h2>{siteLanguage==='ko'?'언어 설정':'Language'}</h2><p>{siteLanguage==='ko'?'사이트에서 사용할 기본 언어를 선택합니다.':'Choose your preferred site language.'}</p></div></div><div className="settings-language-options"><button type="button" className={siteLanguage==='ko'?'selected':''} aria-pressed={siteLanguage==='ko'} onClick={()=>setSiteLanguage('ko')}>한국어</button><button type="button" className={siteLanguage==='en'?'selected':''} aria-pressed={siteLanguage==='en'} onClick={()=>setSiteLanguage('en')}>English</button></div><small className="settings-hint">{siteLanguage==='ko'?'선택한 언어 설정은 이 기기에 저장됩니다. 관리자가 입력한 콘텐츠는 원문 그대로 표시됩니다.':'Your language preference is saved on this device. Administrator-provided content remains in its original language.'}</small></section>
+<section className="surface settings-panel"><div className="settings-panel-heading"><Info/><div><h2>{siteLanguage==='ko'?'사이트 정보':'About this site'}</h2><p>{siteLanguage==='ko'?'타클로반 미션 사이트의 제작 및 업데이트 기록':'Creation date and release history.'}</p></div></div><dl className="settings-info-list"><div><dt>{siteLanguage==='ko'?'최초 제작일':'Created'}</dt><dd>2026년 12월 24일</dd></div><div><dt>{siteLanguage==='ko'?'최근 업데이트':'Last updated'}</dt><dd>2026년 12월 24일</dd></div></dl><h3>{siteLanguage==='ko'?'주요 업데이트 이력':'Major updates'}</h3><ol className="settings-history"><li><b>2026.12.24</b><span>{siteLanguage==='ko'?'사이트 기본 구조 및 선교 안내·신청·일정·준비물 기능':'Initial site structure, mission information, application, schedule and packing checklist.'}</span></li><li><b>2026.12.24</b><span>{siteLanguage==='ko'?'항공편 정보, 경유 구간별 탑승권 디자인 및 공항 지도':'Flight information, segment-based boarding passes and airport map.'}</span></li><li><b>2026.12.24</b><span>{siteLanguage==='ko'?'KRW·PHP·USD 환율 계산기 및 온라인 환율 조회':'KRW, PHP and USD currency converter with live rate lookup.'}</span></li><li><b>2026.12.24</b><span>{siteLanguage==='ko'?'오프라인 PWA 지원 및 앱 업데이트 관리':'Offline PWA support and app update management.'}</span></li><li><b>2026.12.24</b><span>{siteLanguage==='ko'?'설정 화면, 언어 선택 및 오프라인 데이터 관리':'Settings, language preference and offline data controls.'}</span></li></ol><small className="settings-hint">{siteLanguage==='ko'?'주요 기능 중심의 요약 이력입니다.':'A summary of major feature milestones.'}</small></section>
+<section className="surface settings-panel"><div className="settings-panel-heading"><WifiOff/><div><h2>{siteLanguage==='ko'?'오프라인 데이터 및 PWA':'Offline data & PWA'}</h2><p>{siteLanguage==='ko'?'기기에 저장된 사이트 버전을 확인하고 관리합니다.':'Check and manage the version stored on this device.'}</p></div></div><dl className="settings-info-list"><div><dt>{siteLanguage==='ko'?'연결 상태':'Connection'}</dt><dd>{online?(siteLanguage==='ko'?'온라인':'Online'):(siteLanguage==='ko'?'오프라인':'Offline')}</dd></div><div><dt>{siteLanguage==='ko'?'서비스 워커':'Service worker'}</dt><dd>{pwaStatus}</dd></div><div><dt>{siteLanguage==='ko'?'저장된 캐시 버전':'Cached version'}</dt><dd>{pwaVersion}</dd></div><div><dt>{siteLanguage==='ko'?'앱 기준 버전':'App cache target'}</dt><dd>tacloban-static-v4</dd></div></dl><div className="settings-actions"><button type="button" className="btn primary" onClick={checkAndUpdatePwa} disabled={pwaBusy}>{pwaBusy?(siteLanguage==='ko'?'처리 중…':'Working…'):(siteLanguage==='ko'?'최신 버전 확인 및 업데이트':'Check for updates & install')}</button><button type="button" className="btn danger-outline" onClick={clearOfflineData} disabled={pwaBusy}>{siteLanguage==='ko'?'오프라인 데이터 삭제':'Delete offline data'}</button></div>{pwaMessage&&<p className="settings-feedback" role="status">{pwaMessage}</p>}<small className="settings-hint">{siteLanguage==='ko'?'업데이트는 온라인 연결이 필요합니다. 오프라인 데이터를 삭제하면 다음 온라인 방문 전까지 오프라인 접속이 불가능합니다.':'Updating requires internet access. Deleting offline data disables offline access until the next online visit.'}</small></section>
+</div>)}
 {page==='admin'&&wrap('관리자','사이트 콘텐츠 관리',!admin?<div className="surface login"><ShieldCheck size={36}/><h2>관리자 로그인</h2><p>현재 0000은 로컬 미리보기용 데모 비밀번호이며 실제 인증이 아닙니다.</p><input type="password" placeholder="데모 비밀번호 0000" value={pw} onChange={e=>setPw(e.target.value)}/><button className="btn primary full" onClick={()=>pw==='0000'?(setAdmin(true),setPw('')):setNote('비밀번호를 확인하세요.')}>로그인</button></div>:<><div className="surface admin-home-editor"><h2>홈 화면 및 테마</h2><label>홈 제목<input value={heading} onChange={e=>setHeading(e.target.value)}/></label><label>슬로건<input value={slogan} onChange={e=>setSlogan(e.target.value)}/></label><label>출국 날짜<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>배경 이미지<input type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0];if(file){const reader=new FileReader();reader.onload=()=>setBg(String(reader.result));reader.readAsDataURL(file)}}}/></label><div className="themes">{(['tropical','ocean','youth','pastel'] as Theme[]).map(t=><button className={theme===t?'chosen':''} onClick={()=>setTheme(t)} key={t}><i style={{background:colors[t][0]}}/>{t}</button>)}</div><button className="btn primary" onClick={save}>홈 설정 저장</button></div><AdminPanel value={content} onChange={setContent} notify={setNote} onLogout={()=>setAdmin(false)}/></>)}
 {note&&<div className="notice">{note}<button onClick={()=>setNote('')}>확인</button></div>}
 </main><footer><b>TM<span>·</span></b><p>ONE TEAM · ONE MISSION · ONE HEART</p><small>© {new Date().getFullYear()} TACLOBAN MISSION</small></footer>
