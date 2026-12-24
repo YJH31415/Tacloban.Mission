@@ -204,3 +204,29 @@
 .glass-drawer .drawer-settings:hover{background:rgba(255,255,255,.72);transform:rotate(18deg)}
 .glass-drawer .drawer-settings:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.glass-drawer .drawer-settings{transition:none}}
+
+/* Settings: language, site history and offline PWA controls */
+.settings-stack{display:grid;gap:18px}
+.settings-panel{padding:clamp(18px,3vw,27px)}
+.settings-panel-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
+.settings-panel-heading>svg{flex:none;width:22px;height:22px;color:var(--secondary);margin-top:3px}
+.settings-panel-heading h2{margin:0 0 5px;color:#304337;font-size:19px}
+.settings-panel-heading p{margin:0;color:#849087;font-size:12px;line-height:1.6}
+.settings-language-options{display:flex;gap:9px}
+.settings-language-options button{flex:1;padding:13px;border:1px solid #dce6dc;border-radius:12px;background:#f8faf7;color:#526458;font-weight:750}
+.settings-language-options button.selected{border-color:var(--secondary);background:#eaf2e8;color:var(--primary);box-shadow:inset 0 0 0 1px var(--secondary)}
+.settings-hint{display:block;margin-top:13px;color:#879389;font-size:11px;line-height:1.7}
+.settings-info-list{display:grid;gap:0;margin:0 0 18px}
+.settings-info-list>div{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:11px 0;border-bottom:1px solid #edf0eb}
+.settings-info-list dt{color:#829086;font-size:12px}
+.settings-info-list dd{margin:0;color:#35483a;font-size:12px;font-weight:750;text-align:right;overflow-wrap:anywhere}
+.settings-panel>h3{margin:20px 0 10px;color:#3d5143;font-size:14px}
+.settings-history{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.settings-history li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:start;font-size:12px;line-height:1.6}
+.settings-history li b{color:var(--primary);font-variant-numeric:tabular-nums}
+.settings-history li span{color:#657469}
+.settings-actions{display:flex;flex-wrap:wrap;gap:9px}
+.settings-actions .btn{flex:1;min-width:190px}
+.btn.danger-outline{border:1px solid #e4c9c5;background:#fff;color:#a44e43}
+.settings-feedback{margin:14px 0 0;padding:12px;border-radius:10px;background:#eef4eb;color:#3e6247;font-size:12px;line-height:1.65}
+@media(max-width:480px){.settings-info-list>div{gap:8px}.settings-history li{grid-template-columns:78px minmax(0,1fr)}.settings-actions{display:grid}.settings-actions .btn{width:100%}}
