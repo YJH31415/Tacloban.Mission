@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {Info,ClipboardList,Plane,MapPin,CalendarDays,Backpack,Languages,MessageCircleQuestion,Images,Music2,Phone,Settings,CloudSun,ChevronLeft,ChevronRight,ArrowRight,WifiOff,Check,ShieldCheck,Heart,Church,Globe2,Play} from 'lucide-react';
+import {Info,ClipboardList,Plane,MapPin,CalendarDays,Backpack,Languages,MessageCircleQuestion,Images,Music2,Phone,Settings,CloudSun,ChevronLeft,ChevronRight,ArrowRight,WifiOff,Check,ShieldCheck,Heart,Church,Globe2,Play,Sun,Moon,Monitor} from 'lucide-react';
 import Header from './components/layout/Header';
 import {useSolarGlass} from './hooks/useSolarGlass';
 import SideMenu from './components/layout/SideMenu';
