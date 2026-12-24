@@ -1,4 +1,4 @@
-const CACHE = 'tacloban-static-v3';
+const CACHE = 'tacloban-static-v4';
 const CACHE_PREFIX = 'tacloban-static-';
 const CORE = ['./', './manifest.webmanifest', './icon.svg', './favicon.svg'];
 
@@ -60,4 +60,8 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
