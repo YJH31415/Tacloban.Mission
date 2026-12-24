@@ -15,29 +15,53 @@ const read=<T,>(k:string,d:T):T=>{try{return JSON.parse(localStorage.getItem(k)|
 const put=(k:string,v:unknown)=>localStorage.setItem(k,JSON.stringify(v));
 
 function CurrencyConverter(){
-const [rate,setRate]=useState<number|null>(null);
+type Currency='KRW'|'PHP'|'USD';
+const currencyNames:Record<Currency,string>={KRW:'대한민국 원화',PHP:'필리핀 페소',USD:'미국 달러'};
+const currencySymbols:Record<Currency,string>={KRW:'₩',PHP:'₱',USD:'$'};
+const [rates,setRates]=useState<Record<Currency,number>|null>(null);
 const [rateDate,setRateDate]=useState('');
 const [loading,setLoading]=useState(false);
 const [error,setError]=useState('');
-const [direction,setDirection]=useState<'krw-php'|'php-krw'>('krw-php');
+const [source,setSource]=useState<Currency>('KRW');
+const [target,setTarget]=useState<Currency>('PHP');
 const [swapRotation,setSwapRotation]=useState(0);
 const [amount,setAmount]=useState('10000');
 const numeric=Number(amount);
-const converted=rate!==null&&Number.isFinite(numeric)&&numeric>=0?(direction==='krw-php'?numeric*rate:numeric/rate):null;
-const source=direction==='krw-php'?'KRW':'PHP';
-const target=direction==='krw-php'?'PHP':'KRW';
+const converted=rates&&Number.isFinite(numeric)&&numeric>=0?numeric*rates[target]/rates[source]:null;
 const format=(value:number)=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(value);
-const displayRate=rate===null?null:(direction==='krw-php'?rate:1/rate);
-const refreshRate=async()=>{setLoading(true);setError('');try{const response=await fetch('https://api.frankfurter.dev/v1/latest?base=KRW&symbols=PHP');if(!response.ok)throw new Error('환율 정보를 가져오지 못했습니다.');const data:{date?:string;rates?:{PHP?:number}}=await response.json();const nextRate=data.rates?.PHP;if(typeof nextRate!=='number'||!Number.isFinite(nextRate)||nextRate<=0)throw new Error('응답에서 KRW/PHP 환율을 확인할 수 없습니다.');setRate(nextRate);setRateDate(data.date||'');}catch(e){setError(e instanceof Error?e.message:'환율 조회 중 오류가 발생했습니다.');}finally{setLoading(false)}};
+const displayRate=rates?rates[target]/rates[source]:null;
+const refreshRate=async()=>{
+setLoading(true);setError('');
+try{
+const response=await fetch('https://api.frankfurter.dev/v1/latest?base=KRW&symbols=PHP,USD');
+if(!response.ok)throw new Error('환율 정보를 가져오지 못했습니다.');
+const data:{date?:string;rates?:{PHP?:number;USD?:number}}=await response.json();
+const php=data.rates?.PHP,usd=data.rates?.USD;
+if(typeof php!=='number'||!Number.isFinite(php)||php<=0||typeof usd!=='number'||!Number.isFinite(usd)||usd<=0)throw new Error('응답에서 KRW/PHP/USD 환율을 확인할 수 없습니다.');
+setRates({KRW:1,PHP:php,USD:usd});setRateDate(data.date||'');
+}catch(e){setError(e instanceof Error?e.message:'환율 조회 중 오류가 발생했습니다.');}
+finally{setLoading(false)}
+};
 useEffect(()=>{void refreshRate()},[]);
-const swapDirection=()=>{if(converted!==null)setAmount(String(Number(converted.toFixed(2))));setDirection(v=>v==='krw-php'?'php-krw':'krw-php');setSwapRotation(v=>v+180)};
+const changeSource=(next:Currency)=>{
+if(next===target){setTarget(source)}
+setSource(next);
+};
+const changeTarget=(next:Currency)=>{
+if(next===source){setSource(target)}
+setTarget(next);
+};
+const swapDirection=()=>{
+if(converted!==null)setAmount(String(Number(converted.toFixed(2))));
+setSource(target);setTarget(source);setSwapRotation(v=>v+180);
+};
 return <div className="currency-converter">
   <div className="currency-intro"><span className="currency-kicker">CURRENCY EXCHANGE</span><p>여행 중 필요한 금액을 간편하게 계산하세요.</p></div>
   <div className="currency-card">
-    <div className="currency-card-head"><div><span>REFERENCE RATE</span><b>{rate===null?'환율 조회 전':rateDate?'기준일 '+rateDate:'환율 조회 완료'}</b></div><span className="currency-card-icon">₩ ↔ ₱</span></div>
-    <div className="currency-field"><label htmlFor="currency-amount">보낼 금액</label><div className="currency-amount-row"><input id="currency-amount" type="number" min="0" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} aria-label={source+' 금액'}/><span className="currency-code">{source}</span></div><small>{direction==='krw-php'?'대한민국 원화':'필리핀 페소'}</small></div>
+    <div className="currency-card-head"><div><span>REFERENCE RATE</span><b>{rates===null?'환율 조회 전':rateDate?'기준일 '+rateDate:'환율 조회 완료'}</b></div><span className="currency-card-icon">₩ · ₱ · $</span></div>
+    <div className="currency-field"><label htmlFor="currency-amount">보낼 금액</label><div className="currency-amount-row"><input id="currency-amount" type="number" min="0" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} aria-label={source+' 금액'}/><select className="currency-select" aria-label="보내는 통화 선택" value={source} onChange={e=>changeSource(e.target.value as Currency)}>{(['KRW','PHP','USD'] as Currency[]).map(code=><option key={code} value={code}>{currencySymbols[code]} {code}</option>)}</select></div><small>{currencyNames[source]}</small></div>
     <div className="currency-swap-row"><span></span><button type="button" className="currency-swap" onClick={swapDirection} style={{transform:`rotate(${swapRotation}deg)`}} aria-label="환전 방향 바꾸기" title="환전 방향 바꾸기">⇅</button><span></span></div>
-    <div className="currency-field currency-output"><label>예상 환산 금액</label><div className="currency-amount-row"><strong>{converted===null?'—':format(converted)}</strong><span className="currency-code">{target}</span></div><small>{direction==='krw-php'?'필리핀 페소':'대한민국 원화'}</small></div>
+    <div className="currency-field currency-output"><label htmlFor="currency-target">받을 통화</label><div className="currency-amount-row"><strong>{converted===null?'—':format(converted)}</strong><select id="currency-target" className="currency-select" aria-label="받는 통화 선택" value={target} onChange={e=>changeTarget(e.target.value as Currency)}>{(['KRW','PHP','USD'] as Currency[]).map(code=><option key={code} value={code}>{currencySymbols[code]} {code}</option>)}</select></div><small>{currencyNames[target]}</small></div>
     <div className="currency-rate-line">{displayRate===null?'새로고침을 눌러 최신 기준 환율을 불러오세요.':'1 '+source+' = '+format(displayRate)+' '+target}</div>
     {error&&<p className="currency-error" role="alert">{error}</p>}
     <button type="button" className="currency-refresh" onClick={refreshRate} disabled={loading}><span className={loading?'currency-spinner':''}>↻</span>{loading?'환율 확인 중…':'환율 새로고침'}</button>
