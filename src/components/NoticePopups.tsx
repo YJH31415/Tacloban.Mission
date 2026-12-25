@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
-import {Bell,ExternalLink,X} from 'lucide-react';
+import {Bell,ExternalLink,X,MapPin,CalendarDays,Clock} from 'lucide-react';
 import type {NoticeItem} from '../admin/content';
 
 type SiteLanguage='ko'|'en'|'waray';
@@ -160,6 +160,9 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
    <div className="notice-float-heading"><span className="notice-float-icon"><Bell size={16}/></span><span className="notice-float-label">{text.tag}</span><time dateTime={notice.createdAt}>{text.date(notice.createdAt)}</time><button type="button" className="notice-float-close" aria-label={text.close} title={text.close} onPointerDown={e=>e.stopPropagation()} onClick={()=>dismiss(notice.id)}><X size={16}/></button></div>
    <h3>{notice.title}</h3>
    <p>{notice.body.length>150?notice.body.slice(0,150)+'…':notice.body}</p>
+   {notice.placeEnabled&&notice.place?.name&&<div className="notice-float-meta"><MapPin size={13}/><span>{notice.place.name}</span></div>}
+   {notice.dateEnabled&&notice.startDate&&notice.endDate&&<div className="notice-float-meta"><CalendarDays size={13}/><span>{notice.startDate===notice.endDate?new Date(notice.startDate+'T00:00:00').toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US'):(new Date(notice.startDate+'T00:00:00').toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US')+' – '+new Date(notice.endDate+'T00:00:00').toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US'))}</span></div>}
+   {notice.timeEnabled&&notice.startTime&&notice.endTime&&<div className="notice-float-meta"><Clock size={13}/><span>{(notice.scheduleType==='daily'?(siteLanguage==='ko'?'매일 ':'Daily '):'')+notice.startTime+' – '+notice.endTime}</span></div>}
    <div className="notice-float-actions"><button type="button" className="notice-float-open" onPointerDown={e=>e.stopPropagation()} onClick={()=>openRef.current(notice.id)}>{text.open}<ExternalLink size={13}/></button><button type="button" className="notice-float-hide" onPointerDown={e=>e.stopPropagation()} onClick={()=>hideForever(notice.id)}>{text.hide}</button></div>
   </article>)}
  </div>;
