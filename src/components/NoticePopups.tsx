@@ -4,7 +4,7 @@ import {Bell,ExternalLink,X} from 'lucide-react';
 import type {NoticeItem} from '../admin/content';
 
 type SiteLanguage='ko'|'en'|'waray';
-type Props={notices:NoticeItem[];siteLanguage:SiteLanguage;onOpenNotice:(id:string)=>void};
+type Props={notices:NoticeItem[];siteLanguage:SiteLanguage;enabled:boolean;onOpenNotice:(id:string)=>void};
 type Body={id:string;x:number;y:number;vx:number;vy:number;width:number;height:number;dragging:boolean;lastX:number;lastY:number;lastTime:number};
 const HIDDEN_KEY='tm-notice-popups-hidden';
 const readIds=(key:string,storage:Storage):string[]=>{try{const value=JSON.parse(storage.getItem(key)||'[]');return Array.isArray(value)?value.filter((x):x is string=>typeof x==='string'):[]}catch{return []}};
@@ -14,7 +14,7 @@ const MAX_SPEED=820;
 const RESTITUTION=.78;
 const MASS=1;
 
-export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
+export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}:Props){
  const [permanentlyHidden,setPermanentlyHidden]=useState<string[]>(()=>readIds(HIDDEN_KEY,localStorage));
  const [sessionDismissed,setSessionDismissed]=useState<string[]>([]);
  const bodies=useRef(new Map<string,Body>());
@@ -128,7 +128,7 @@ export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
   body.vx=clamp(dx/dt,-MAX_SPEED,MAX_SPEED);body.vy=clamp(dy/dt,-MAX_SPEED,MAX_SPEED);
   body.lastX=event.clientX;body.lastY=event.clientY;body.lastTime=now;
  };
- const endDrag=(event:React.PointerEvent<HTMLElement>,id:string)=>{
+ const endDrag=(event:ReactPointerEvent<HTMLElement>,id:string)=>{
   const body=bodies.current.get(id);if(!body)return;
   body.dragging=false;
   if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
