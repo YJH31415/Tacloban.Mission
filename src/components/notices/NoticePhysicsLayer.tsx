@@ -26,10 +26,11 @@ export default function NoticePhysicsLayer({notices,language}:Props){
  },[]);
 
  useEffect(()=>{
-  const current=itemsRef.current;
+  const activeIds=new Set(active.map(n=>n.id));
+  const current=itemsRef.current.filter(p=>activeIds.has(p.id));
   const known=new Set(current.map(p=>p.id));
   const fresh=active.filter(n=>!known.has(n.id));
-  if(!fresh.length)return;
+  if(current.length===itemsRef.current.length&&!fresh.length)return;
   const w=window.innerWidth,h=window.innerHeight;
   const next=[...current];
   fresh.forEach((notice,index)=>{
