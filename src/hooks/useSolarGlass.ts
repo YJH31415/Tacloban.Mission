@@ -1,4 +1,7 @@
 import {useEffect} from 'react';
+type SolarLocation={lat:number;lon:number;name:string};
+const DEFAULT_LOCATION:SolarLocation={lat:11.244,lon:-125.003,name:'Tacloban, Philippines'};
+const getLocation=():SolarLocation=>{try{const value=JSON.parse(localStorage.getItem('tm-solar-location')||'null');if(value&&Number.isFinite(value.lat)&&Number.isFinite(value.lon)&&value.lat>=-90&&value.lat<=90&&value.lon>=-180&&value.lon<=180)return value}catch{}return DEFAULT_LOCATION};
 
 // NOAA-style solar position approximation. Azimuth is clockwise from true north.
 function solarPosition(date:Date,lat:number,lon:number){
@@ -31,7 +34,8 @@ export function useSolarGlass(){
     const root=document.documentElement;
     const render=()=>{
       if(!alive)return;
-      const {altitude,azimuth}=solarPosition(new Date(),11.244,-125.003);
+      const location=getLocation();
+      const {altitude,azimuth}=solarPosition(new Date(),location.lat,location.lon);
       const daylight=smooth(-7,10,altitude);
       const sunStrength=daylight*(0.2+0.8*smooth(-1,48,altitude));
       const warm=1-smooth(1,34,altitude);
@@ -45,9 +49,11 @@ export function useSolarGlass(){
       root.style.setProperty('--sun-alpha',sunStrength.toFixed(4));
       root.style.setProperty('--sun-color',`rgba(${r},${g},${b},${(0.58*sunStrength).toFixed(3)})`);
       root.style.setProperty('--sun-edge',`rgba(${r},${g},${b},${(0.76*sunStrength).toFixed(3)})`);
-      frame=window.requestAnimationFrame(render);
+      frame=window.setTimeout(render,60000) as unknown as number;
     };
-    frame=window.requestAnimationFrame(render);
-    return()=>{alive=false;window.cancelAnimationFrame(frame)};
+    render();
+    const onLocationChange=()=>render();
+    window.addEventListener('tm-solar-location-change',onLocationChange);
+    return()=>{alive=false;window.clearTimeout(frame);window.removeEventListener('tm-solar-location-change',onLocationChange)};
   },[]);
 }
