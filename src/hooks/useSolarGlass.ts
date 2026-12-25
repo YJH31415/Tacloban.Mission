@@ -30,30 +30,40 @@ function solarPosition(date:Date,lat:number,lon:number){
 const smooth=(a:number,b:number,x:number)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 export function useSolarGlass(){
   useEffect(()=>{
-    let frame=0,alive=true;
+    let timer=0,alive=true;
     const root=document.documentElement;
     const render=()=>{
       if(!alive)return;
       const location=getLocation();
       const {altitude,azimuth}=solarPosition(new Date(),location.lat,location.lon);
-      const daylight=smooth(-7,10,altitude);
-      const sunStrength=daylight*(0.2+0.8*smooth(-1,48,altitude));
-      const warm=1-smooth(1,34,altitude);
-      const r=Math.round(255),g=Math.round(255-78*warm),b=Math.round(248-135*warm);
+
+      // Keep twilight visible, then transition from warm sunrise/sunset to a
+      // brighter, less saturated midday reflection using perceptual OKLCH.
+      const daylight=smooth(-8,1,altitude);
+      const sunStrength=daylight*(0.34+0.66*smooth(-1,38,altitude));
+      const warm=1-smooth(2,42,altitude);
+      const lightness=0.84+0.10*smooth(0,42,altitude);
+      const chroma=0.045+0.105*warm;
+      const hue=92-43*warm;
+      const color=`oklch(${lightness.toFixed(3)} ${chroma.toFixed(3)} ${hue.toFixed(1)} / ${(0.88*sunStrength).toFixed(3)})`;
+      const edgeColor=`oklch(${Math.min(0.98,lightness+0.045).toFixed(3)} ${(chroma*0.82).toFixed(3)} ${hue.toFixed(1)} / ${(0.94*sunStrength).toFixed(3)})`;
+
       const x=50+Math.sin(azimuth*Math.PI/180)*38;
       const y=48-Math.sin(altitude*Math.PI/180)*27;
-      const angle=(Math.atan2( Math.cos(azimuth*Math.PI/180),-Math.sin(altitude*Math.PI/180)+0.18)*180/Math.PI);
+      const angle=Math.atan2(Math.cos(azimuth*Math.PI/180),-Math.sin(altitude*Math.PI/180)+0.18)*180/Math.PI;
       root.style.setProperty('--sun-x',x.toFixed(2)+'%');
       root.style.setProperty('--sun-y',y.toFixed(2)+'%');
       root.style.setProperty('--sun-angle',angle.toFixed(2)+'deg');
       root.style.setProperty('--sun-alpha',sunStrength.toFixed(4));
-      root.style.setProperty('--sun-color',`rgba(${r},${g},${b},${(0.58*sunStrength).toFixed(3)})`);
-      root.style.setProperty('--sun-edge',`rgba(${r},${g},${b},${(0.76*sunStrength).toFixed(3)})`);
-      frame=window.setTimeout(render,60000) as unknown as number;
+      root.style.setProperty('--sun-color',color);
+      root.style.setProperty('--sun-edge',edgeColor);
+      root.style.setProperty('--sun-strength',sunStrength.toFixed(4));
+      root.style.setProperty('--sun-altitude',altitude.toFixed(2)+'deg');
+      timer=window.setTimeout(render,60000) as unknown as number;
     };
     render();
-    const onLocationChange=()=>{window.clearTimeout(frame);render()};
+    const onLocationChange=()=>{window.clearTimeout(timer);render()};
     window.addEventListener('tm-solar-location-change',onLocationChange);
-    return()=>{alive=false;window.clearTimeout(frame);window.removeEventListener('tm-solar-location-change',onLocationChange)};
+    return()=>{alive=false;window.clearTimeout(timer);window.removeEventListener('tm-solar-location-change',onLocationChange)};
   },[]);
 }
