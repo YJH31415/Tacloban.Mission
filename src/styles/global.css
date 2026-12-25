@@ -471,3 +471,22 @@ html[data-display-mode="dark"] .notice-card>b,html[data-display-mode="dark"] .no
 html[data-display-mode="dark"] .notice-card>p{color:#bdcbbf}
 html[data-display-mode="dark"] .notice-back{background:#223328;border-color:#405546;color:#d9e6da}
 @media(max-width:380px){.glass-nav .notification-button{width:36px;height:36px}}
+
+/* Independent viewport-level physics layer for important home notices. */
+.notice-physics-layer{position:fixed;inset:0;z-index:24;overflow:hidden;pointer-events:none;contain:layout style}
+.notice-physics-popup{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:8px;padding:13px 14px 11px;border:1px solid rgba(255,255,255,.78);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(246,250,242,.82));color:#294331;box-shadow:0 14px 38px rgba(13,38,22,.24),inset 0 1px 0 #fff;backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);pointer-events:auto;touch-action:none;user-select:none;cursor:grab;will-change:transform;overflow:hidden}
+.notice-physics-popup.is-dragging{cursor:grabbing;z-index:2;box-shadow:0 22px 48px rgba(13,38,22,.32),inset 0 1px 0 #fff}
+.notice-physics-head,.notice-physics-head>span,.notice-physics-head>button,.notice-physics-foot,.notice-physics-foot>button{display:flex;align-items:center}
+.notice-physics-head{justify-content:space-between;color:#b45d36;font-size:10px;font-weight:850;letter-spacing:.06em}
+.notice-physics-head>span{gap:6px}
+.notice-physics-head>button{justify-content:center;width:25px;height:25px;border:1px solid #dce6dc;border-radius:50%;background:#ffffffb8;color:#536957;cursor:pointer}
+.notice-physics-popup>strong{color:#244b31;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.notice-physics-popup>p{margin:0;color:#5e7062;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.notice-physics-foot{justify-content:space-between;gap:8px;margin-top:auto;padding-top:5px;border-top:1px solid #dfe8df;color:#89968b;font-size:9px}
+.notice-physics-foot>button{flex:none;gap:4px;padding:5px 7px;border:1px solid #e0e8de;border-radius:8px;background:#ffffffa8;color:#536b58;font-size:9px;font-weight:750;cursor:pointer}
+html[data-display-mode="dark"] .notice-physics-popup{background:linear-gradient(145deg,rgba(36,55,42,.96),rgba(25,41,31,.94));border-color:#647c68;color:#e5eee5;box-shadow:0 14px 38px #0007,inset 0 1px #ffffff24}
+html[data-display-mode="dark"] .notice-physics-popup>strong{color:#e0efdf}
+html[data-display-mode="dark"] .notice-physics-popup>p{color:#c0d0c2}
+html[data-display-mode="dark"] .notice-physics-head>button,html[data-display-mode="dark"] .notice-physics-foot>button{background:#314737;border-color:#526b56;color:#e0e9e0}
+html[data-display-mode="dark"] .notice-physics-foot{border-color:#4a5e4c;color:#aebdaf}
+@media(max-width:600px){.notice-physics-popup{padding:11px 12px 9px;border-radius:15px}.notice-physics-popup>strong{font-size:13px}.notice-physics-popup>p{-webkit-line-clamp:3}.notice-physics-foot{font-size:8px}.notice-physics-foot>button{font-size:8px;padding:5px 6px}}
