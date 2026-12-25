@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import type {PointerEvent as ReactPointerEvent} from 'react';
 import {Bell,ExternalLink,X} from 'lucide-react';
 import type {NoticeItem} from '../admin/content';
 
@@ -61,8 +62,8 @@ export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
    else if(body.y>maxY){body.y=maxY;body.vy=-Math.abs(body.vy)*RESTITUTION}
   };
   const collide=(a:Body,b:Body)=>{
-   const overlapX=Math.min(a.x+a.width-b.x-b.width,a.x+a.width-b.x,b.x+b.width-a.x);
-   const overlapY=Math.min(a.y+a.height-b.y-b.height,a.y+a.height-b.y,b.y+b.height-a.y);
+   const overlapX=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x);
+   const overlapY=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);
    if(overlapX<=0||overlapY<=0)return;
    let nx=0,ny=0,penetration=0;
    const acx=a.x+a.width/2,acy=a.y+a.height/2,bcx=b.x+b.width/2,bcy=b.y+b.height/2;
@@ -113,7 +114,7 @@ export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
 
  const dismiss=(id:string)=>{const next=[...sessionDismissed,id];setSessionDismissed(next);saveIds(SESSION_KEY,next,sessionStorage);bodies.current.delete(id)};
  const hideForever=(id:string)=>{const next=[...permanentlyHidden,id];setPermanentlyHidden(next);saveIds(HIDDEN_KEY,next,localStorage);bodies.current.delete(id)};
- const startDrag=(event:React.PointerEvent<HTMLElement>,id:string)=>{
+ const startDrag=(event:ReactPointerEvent<HTMLElement>,id:string)=>{
   if((event.target as HTMLElement).closest('button,a'))return;
   const body=bodies.current.get(id);if(!body)return;
   event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);
