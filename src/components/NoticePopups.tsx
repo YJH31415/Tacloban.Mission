@@ -19,7 +19,7 @@ export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
  const [permanentlyHidden,setPermanentlyHidden]=useState<string[]>(()=>readIds(HIDDEN_KEY,localStorage));
  const [sessionDismissed,setSessionDismissed]=useState<string[]>(()=>readIds(SESSION_KEY,sessionStorage));
  const bodies=useRef(new Map<string,Body>());
- const cards=useRef(new Map<string,HTMLArticleElement>());
+ const cards=useRef(new Map<string,HTMLElement>());
  const frame=useRef<number|null>(null);
  const openRef=useRef(onOpenNotice);
  const text=siteLanguage==='ko'?{tag:'중요 공지',open:'공지사항 확인',hide:'다시 보지 않기',close:'닫기',date:(d:string)=>new Date(d).toLocaleDateString('ko-KR')}:
@@ -27,10 +27,9 @@ export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
  {tag:'Important notice',open:'View announcement',hide:'Don’t show again',close:'Dismiss',date:(d:string)=>new Date(d).toLocaleDateString('en-US')};
  useEffect(()=>{openRef.current=onOpenNotice},[onOpenNotice]);
  const active=notices.filter(n=>n.published&&n.important&&!permanentlyHidden.includes(n.id)&&!sessionDismissed.includes(n.id));
- const activeKey=active.map(n=>n.id).join('|');
+ const activeKey=active.map(n=>`${n.id}:${n.title}:${n.body}:${n.createdAt}`).join('|');
 
  useEffect(()=>{
-  const root=document.documentElement;
   const width=window.innerWidth,height=window.innerHeight;
   const margin=20,gap=12;
   const entries=active.map((notice,index)=>({notice,index,element:cards.current.get(notice.id)})).filter((entry):entry is {notice:NoticeItem;index:number;element:HTMLArticleElement}=>!!entry.element);
