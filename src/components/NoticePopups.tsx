@@ -31,24 +31,45 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
  useEffect(()=>{
   const width=window.innerWidth,height=window.innerHeight;
   const margin=20,gap=12;
-  const entries=active.map((notice,index)=>({notice,index,element:cards.current.get(notice.id)})).filter((entry):entry is {notice:NoticeItem;index:number;element:HTMLElement}=>!!entry.element);
-  let columnX=width-margin;
-  let columnBottom=height-margin;
-  let columnWidth=0;
-  entries.forEach(({notice,index,element})=>{
+  const activeIds=new Set(active.map(n=>n.id));
+  for(const id of bodies.current.keys())if(!activeIds.has(id))bodies.current.delete(id);
+  const entries=active.map(notice=>({notice,element:cards.current.get(notice.id)})).filter((entry):entry is {notice:NoticeItem;element:HTMLElement}=>!!entry.element);
+
+  // Keep every surviving body's position and velocity. Only newly added notices
+  // receive an initial position; dismissing one card must not reset the others.
+  entries.forEach(({notice,element})=>{
    const rect=element.getBoundingClientRect();
    const w=rect.width||Math.min(360,width-32);
    const h=rect.height||180;
-   if(columnBottom-h<margin){columnX-=columnWidth+gap;columnBottom=height-margin;columnWidth=0}
-   let x=columnX-w;
-   if(x<margin){x=clamp(width-margin-w,margin,Math.max(margin,width-w-margin));columnBottom=height-margin-(index*(h+gap))}
-   let y=columnBottom-h;
-   y=clamp(y,margin,Math.max(margin,height-h-margin));
-   const body:Body={id:notice.id,x,y,vx:(index%2===0?1:-1)*(18+index%3*5),vy:(index%2===0?-1:1)*(13+index%4*4),width:w,height:h,dragging:false,lastX:0,lastY:0,lastTime:0};
+   const existing=bodies.current.get(notice.id);
+   if(existing){
+    existing.width=w;existing.height=h;
+    existing.x=clamp(existing.x,0,Math.max(0,width-w));
+    existing.y=clamp(existing.y,0,Math.max(0,height-h));
+    element.style.left='0px';element.style.top='0px';
+    element.style.transform=`translate3d(${existing.x}px,${existing.y}px,0)`;
+    return;
+   }
+   const candidates:{x:number;y:number}[]=[];
+   // Try the bottom-right first, then work upward and into adjacent columns.
+   for(let col=0;col<Math.max(1,Math.ceil(width/(w+gap)));col++){
+    const x=clamp(width-margin-w-col*(w+gap),margin,Math.max(margin,width-w-margin));
+    for(let row=0;row<Math.max(1,Math.ceil(height/(h+gap)));row++){
+     candidates.push({x,y:clamp(height-margin-h-row*(h+gap),margin,Math.max(margin,height-h-margin))});
+    }
+   }
+   const overlaps=(candidate:{x:number;y:number})=>[...bodies.current.values()].some(other=>
+    candidate.x<other.x+other.width+gap&&candidate.x+w+gap>other.x&&
+    candidate.y<other.y+other.height+gap&&candidate.y+h+gap>other.y
+   );
+   const position=candidates.find(candidate=>!overlaps(candidate))||candidates[candidates.length-1]||{x:margin,y:margin};
+   const index=bodies.current.size;
+   const body:Body={id:notice.id,x:position.x,y:position.y,vx:(index%2===0?1:-1)*(18+index%3*5),vy:(index%2===0?-1:1)*(13+index%4*4),width:w,height:h,dragging:false,lastX:0,lastY:0,lastTime:0};
    bodies.current.set(notice.id,body);
-   element.style.left='0px';element.style.top='0px';element.style.transform=`translate3d(${x}px,${y}px,0)`;
-   columnBottom=y-gap;columnWidth=Math.max(columnWidth,w);
+   element.style.left='0px';element.style.top='0px';
+   element.style.transform=`translate3d(${body.x}px,${body.y}px,0)`;
   });
+
   const updateElement=(body:Body)=>{const el=cards.current.get(body.id);if(el)el.style.transform=`translate3d(${body.x}px,${body.y}px,0)`};
   let previous=performance.now();
   let alive=true;
@@ -107,9 +128,8 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
   frame.current=requestAnimationFrame(tick);
   const resize=()=>{bodies.current.forEach(body=>{body.x=clamp(body.x,0,Math.max(0,window.innerWidth-body.width));body.y=clamp(body.y,0,Math.max(0,window.innerHeight-body.height));updateElement(body)})};
   window.addEventListener('resize',resize);
-  return()=>{alive=false;if(frame.current!==null)cancelAnimationFrame(frame.current);window.removeEventListener('resize',resize);bodies.current.clear()};
- },[activeKey,active.length,enabled]);
-
+  return()=>{alive=false;if(frame.current!==null)cancelAnimationFrame(frame.current);window.removeEventListener('resize',resize)};
+ },[activeKey,active.length]);
  const dismiss=(id:string)=>{setSessionDismissed(current=>current.includes(id)?current:[...current,id]);bodies.current.delete(id)};
  const hideForever=(id:string)=>{const next=[...permanentlyHidden,id];setPermanentlyHidden(next);saveIds(HIDDEN_KEY,next,localStorage);bodies.current.delete(id)};
  const startDrag=(event:ReactPointerEvent<HTMLElement>,id:string)=>{
