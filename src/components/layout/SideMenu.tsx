@@ -3,7 +3,7 @@ import {ArrowRight,X,Settings} from 'lucide-react';
 import {menus,type Page} from '../../app/navigation';
 type Props={page:Page;onNavigate:(page:Page)=>void;onClose:()=>void;siteLanguage:'ko'|'en'|'waray'};
 const EXIT_DURATION=380;
-const labels:Record<Page,string>={emergency:'Mga kontak ha emerhensya',home:'Balay',weather:'Panahon',details:'Detalye han misyon',apply:'Aplikasyon',flight:'Impormasyon han biyahe',about:'Mahitungod han Tacloban',schedule:'Eskedyul',packing:'Mga kinahanglan dad-on',language:'Pag-aram hin pinulongan',qa:'Mga pakiana',gallery:'Mga retrato han misyon',music:'Mga kanta han pagdayaw',admin:'Administrador',settings:'Mga setting'};
+const labels:Record<Page,string>={emergency:'Mga kontak ha emerhensya',home:'Balay',weather:'Panahon',notices:'Mga pahibaro',details:'Detalye han misyon',apply:'Aplikasyon',flight:'Impormasyon han biyahe',about:'Mahitungod han Tacloban',schedule:'Eskedyul',packing:'Mga kinahanglan dad-on',language:'Pag-aram hin pinulongan',qa:'Mga pakiana',gallery:'Mga retrato han misyon',music:'Mga kanta han pagdayaw',admin:'Administrador',settings:'Mga setting'};
 export default function SideMenu({page,onNavigate,onClose,siteLanguage}:Props){
   const [closing,setClosing]=useState(false);
   const closeThen=(action:()=>void)=>{if(closing)return;setClosing(true);window.setTimeout(action,EXIT_DURATION)};
