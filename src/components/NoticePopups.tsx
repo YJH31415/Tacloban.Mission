@@ -25,7 +25,7 @@ export default function NoticePopups({notices,siteLanguage,enabled,motionEnabled
  siteLanguage==='waray'?{tag:'Importante nga pahibaro',open:'Kitaa an pahibaro',hide:'Ayaw na ipakita',close:'Sirad-i',date:(d:string)=>formatDate(d)}:
  {tag:'Important notice',open:'View announcement',hide:'Don’t show again',close:'Dismiss',date:(d:string)=>formatDate(d)};
  useEffect(()=>{openRef.current=onOpenNotice},[onOpenNotice]);
- const formatDate=(value:string)=>{const [y,m,d]=value.split('-').map(Number);const date=new Date(y,m-1,d);const weekday=siteLanguage==='ko'?['일','월','화','수','목','금','토'][date.getDay()]:siteLanguage==='waray'?['Dom','Lun','Mar','Miy','Huw','Biy','Sab'][date.getDay()]:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()];return date.toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US',{year:'numeric',month:'short',day:'numeric'})+' ('+weekday+')'};
+ const formatDate=(value:string)=>{const [y,m,d]=value.slice(0,10).split('-').map(Number);const date=new Date(y,m-1,d);const weekday=siteLanguage==='ko'?['일','월','화','수','목','금','토'][date.getDay()]:siteLanguage==='waray'?['Dom','Lun','Mar','Miy','Huw','Biy','Sab'][date.getDay()]:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()];return date.toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US',{year:'numeric',month:'short',day:'numeric'})+' ('+weekday+')'};
  const active=enabled?notices.filter(n=>n.published&&n.important&&!permanentlyHidden.includes(n.id)&&!sessionDismissed.includes(n.id)):[];
  const activeKey=active.map(n=>`${n.id}:${n.title}:${n.body}:${n.createdAt}`).join('|');
 
