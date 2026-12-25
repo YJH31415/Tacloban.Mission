@@ -109,8 +109,8 @@ const [settingsSection,setSettingsSection]=useState<'home'|'language'|'display'|
 const [noticeMotion,setNoticeMotion]=useState<boolean>(()=>read('tm-notice-motion',true));
 useEffect(()=>{put('tm-notice-motion',noticeMotion)},[noticeMotion]);
 const [historyView,setHistoryView]=useState<'list'|'calendar'>('list');
-const [historyMonth,setHistoryMonth]=useState('2026-12');
-const [selectedHistoryDate,setSelectedHistoryDate]=useState('2026-12-24');
+const [historyMonth,setHistoryMonth]=useState(()=>latestHistoryDate.slice(0,7));
+const [selectedHistoryDate,setSelectedHistoryDate]=useState(()=>latestHistoryDate);
 const [pwaStatus,setPwaStatus]=useState(()=>siteLanguage==='ko'?'상태 확인 중…':siteLanguage==='waray'?'Ginkukumpirma an kahimtang…':'Checking status…');
 const [pwaVersion,setPwaVersion]=useState(()=>siteLanguage==='ko'?'확인 중':siteLanguage==='waray'?'Ginkukumpirma…':'Checking…');
 const [pwaBusy,setPwaBusy]=useState(false);
