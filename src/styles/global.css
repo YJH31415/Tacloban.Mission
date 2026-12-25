@@ -448,3 +448,26 @@ html[data-display-mode="dark"] .solar-location-search-row input,html[data-displa
   mix-blend-mode:normal;
 }
 .solar-glass-surface>*{z-index:1}
+
+/* Announcements and unread notification indicator */
+.glass-nav .notification-button{position:relative;cursor:pointer}
+.notification-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:2px solid rgba(255,255,255,.9);border-radius:99px;background:#df4545;color:#fff;font-size:9px;font-weight:850;line-height:1}
+.notice-list{display:grid;gap:12px}
+.notice-card{width:100%;padding:18px 19px;border:1px solid rgba(120,150,125,.2);text-align:left;color:inherit;cursor:pointer;transition:transform .18s,border-color .18s}
+.notice-card:hover{transform:translateY(-2px);border-color:var(--secondary)}
+.notice-card-top{display:flex;align-items:center;gap:9px;margin-bottom:10px;color:#849087;font-size:11px}
+.notice-card-top time{margin-left:auto}
+.notice-card-top>i{width:7px;height:7px;border-radius:50%;background:#e34b4b}
+.notice-card>b{display:block;margin-bottom:7px;color:var(--primary);font-size:16px}
+.notice-card>p{margin:0;color:#68776c;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.notice-important{display:inline-flex;align-items:center;padding:3px 7px;border-radius:6px;background:#fff0e7;color:#bd592b;font-size:10px;font-weight:800}
+.notice-detail{padding:22px}
+.notice-back{display:inline-flex;align-items:center;gap:5px;margin:0 0 18px;padding:7px 10px;border:1px solid #e1e8df;border-radius:9px;background:#fff;color:#536b58;font-size:12px}
+.notice-meta{display:flex;align-items:center;gap:9px;color:#89958b;font-size:11px}
+.notice-detail h2{margin:13px 0;color:var(--primary);font-size:23px}
+.notice-detail>p{margin:0;color:inherit;font-size:14px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+html[data-display-mode="dark"] .notice-card,html[data-display-mode="dark"] .notice-detail{background:#1b2920;border-color:#304336;color:#e0e9e0}
+html[data-display-mode="dark"] .notice-card>b,html[data-display-mode="dark"] .notice-detail h2{color:#d9ead8}
+html[data-display-mode="dark"] .notice-card>p{color:#bdcbbf}
+html[data-display-mode="dark"] .notice-back{background:#223328;border-color:#405546;color:#d9e6da}
+@media(max-width:380px){.glass-nav .notification-button{width:36px;height:36px}}
