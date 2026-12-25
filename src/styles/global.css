@@ -453,9 +453,9 @@ html[data-display-mode="dark"] .solar-location-search-row input,html[data-displa
   pointer-events:none;
   border-radius:inherit;
   background:
-    linear-gradient(var(--sun-angle),transparent 10%,oklch(1 0 0 / calc(var(--sun-alpha)*.26)) 46%,transparent 82%),
-    radial-gradient(ellipse at var(--sun-x) var(--sun-y),var(--sun-color),transparent 68%),
-    radial-gradient(ellipse at var(--sun-x) var(--sun-y),var(--sun-edge),transparent 57%);
+    radial-gradient(circle 190px at var(--sun-x) var(--sun-y),var(--sun-color),transparent 100%),
+    radial-gradient(circle 125px at var(--sun-x) var(--sun-y),var(--sun-edge),transparent 100%),
+    linear-gradient(var(--sun-angle),transparent 10%,oklch(1 0 0 / calc(var(--sun-alpha)*.12)) 46%,transparent 82%);
   mix-blend-mode:screen;
 }
 .solar-glass>*{
