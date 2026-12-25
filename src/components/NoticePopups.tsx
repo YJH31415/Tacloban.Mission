@@ -4,7 +4,7 @@ import {Bell,ExternalLink,X,MapPin,CalendarDays,Clock} from 'lucide-react';
 import type {NoticeItem} from '../admin/content';
 
 type SiteLanguage='ko'|'en'|'waray';
-type Props={notices:NoticeItem[];siteLanguage:SiteLanguage;enabled:boolean;onOpenNotice:(id:string)=>void};
+type Props={notices:NoticeItem[];siteLanguage:SiteLanguage;enabled:boolean;motionEnabled:boolean;onOpenNotice:(id:string)=>void};
 type Body={id:string;x:number;y:number;vx:number;vy:number;width:number;height:number;dragging:boolean;lastX:number;lastY:number;lastTime:number};
 const HIDDEN_KEY='tm-notice-popups-hidden';
 const readIds=(key:string,storage:Storage):string[]=>{try{const value=JSON.parse(storage.getItem(key)||'[]');return Array.isArray(value)?value.filter((x):x is string=>typeof x==='string'):[]}catch{return []}};
@@ -14,7 +14,7 @@ const MAX_SPEED=820;
 const RESTITUTION=.78;
 const MASS=1;
 
-export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}:Props){
+export default function NoticePopups({notices,siteLanguage,enabled,motionEnabled,onOpenNotice}:Props){
  const [permanentlyHidden,setPermanentlyHidden]=useState<string[]>(()=>readIds(HIDDEN_KEY,localStorage));
  const [sessionDismissed,setSessionDismissed]=useState<string[]>([]);
  const bodies=useRef(new Map<string,Body>());
@@ -22,9 +22,10 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
  const frame=useRef<number|null>(null);
  const openRef=useRef(onOpenNotice);
  const text=siteLanguage==='ko'?{tag:'중요 공지',open:'공지사항 확인',hide:'다시 보지 않기',close:'닫기',date:(d:string)=>new Date(d).toLocaleDateString('ko-KR')}:
- siteLanguage==='waray'?{tag:'Importante nga pahibaro',open:'Kitaa an pahibaro',hide:'Ayaw na ipakita',close:'Sirad-i',date:(d:string)=>new Date(d).toLocaleDateString('en-US')}:
- {tag:'Important notice',open:'View announcement',hide:'Don’t show again',close:'Dismiss',date:(d:string)=>new Date(d).toLocaleDateString('en-US')};
+ siteLanguage==='waray'?{tag:'Importante nga pahibaro',open:'Kitaa an pahibaro',hide:'Ayaw na ipakita',close:'Sirad-i',date:(d:string)=>formatDate(d)}:
+ {tag:'Important notice',open:'View announcement',hide:'Don’t show again',close:'Dismiss',date:(d:string)=>formatDate(d)};
  useEffect(()=>{openRef.current=onOpenNotice},[onOpenNotice]);
+ const formatDate=(value:string)=>{const [y,m,d]=value.split('-').map(Number);const date=new Date(y,m-1,d);const weekday=siteLanguage==='ko'?['일','월','화','수','목','금','토'][date.getDay()]:siteLanguage==='waray'?['Dom','Lun','Mar','Miy','Huw','Biy','Sab'][date.getDay()]:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()];return date.toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US',{year:'numeric',month:'short',day:'numeric'})+' ('+weekday+')'};
  const active=enabled?notices.filter(n=>n.published&&n.important&&!permanentlyHidden.includes(n.id)&&!sessionDismissed.includes(n.id)):[];
  const activeKey=active.map(n=>`${n.id}:${n.title}:${n.body}:${n.createdAt}`).join('|');
 
@@ -70,6 +71,10 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
    element.style.transform=`translate3d(${body.x}px,${body.y}px,0)`;
   });
 
+  if(!motionEnabled){
+   const layoutStatic=()=>{let right=window.innerWidth-margin,bottom=window.innerHeight-margin,columnWidth=0;entries.forEach(({notice,element})=>{const body=bodies.current.get(notice.id);if(!body)return;if(bottom-body.height<margin){right-=columnWidth+gap;columnWidth=0;bottom=window.innerHeight-margin;}body.x=clamp(right-body.width,margin,Math.max(margin,window.innerWidth-body.width-margin));body.y=clamp(bottom-body.height,margin,Math.max(margin,window.innerHeight-body.height-margin));body.vx=0;body.vy=0;body.dragging=false;element.style.left='0px';element.style.top='0px';element.style.transform=`translate3d(${body.x}px,${body.y}px,0)`;bottom=body.y-gap;columnWidth=Math.max(columnWidth,body.width)});};
+   layoutStatic();window.addEventListener('resize',layoutStatic);return()=>window.removeEventListener('resize',layoutStatic);
+  }
   const updateElement=(body:Body)=>{const el=cards.current.get(body.id);if(el)el.style.transform=`translate3d(${body.x}px,${body.y}px,0)`};
   let previous=performance.now();
   let alive=true;
@@ -129,10 +134,11 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
   const resize=()=>{bodies.current.forEach(body=>{body.x=clamp(body.x,0,Math.max(0,window.innerWidth-body.width));body.y=clamp(body.y,0,Math.max(0,window.innerHeight-body.height));updateElement(body)})};
   window.addEventListener('resize',resize);
   return()=>{alive=false;if(frame.current!==null)cancelAnimationFrame(frame.current);window.removeEventListener('resize',resize)};
- },[activeKey,active.length]);
+ },[activeKey,active.length,motionEnabled]);
  const dismiss=(id:string)=>{setSessionDismissed(current=>current.includes(id)?current:[...current,id]);bodies.current.delete(id)};
  const hideForever=(id:string)=>{const next=[...permanentlyHidden,id];setPermanentlyHidden(next);saveIds(HIDDEN_KEY,next,localStorage);bodies.current.delete(id)};
  const startDrag=(event:ReactPointerEvent<HTMLElement>,id:string)=>{
+  if(!motionEnabled)return;
   if((event.target as HTMLElement).closest('button,a'))return;
   const body=bodies.current.get(id);if(!body)return;
   event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);
@@ -140,6 +146,7 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
   (event.currentTarget as HTMLElement).dataset.dragging='true';
  };
  const moveDrag=(event:ReactPointerEvent<HTMLElement>,id:string)=>{
+  if(!motionEnabled)return;
   const body=bodies.current.get(id);if(!body?.dragging)return;
   const now=performance.now(),dt=Math.max(.008,(now-body.lastTime)/1000);
   const dx=event.clientX-body.lastX,dy=event.clientY-body.lastY;
@@ -149,6 +156,7 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
   body.lastX=event.clientX;body.lastY=event.clientY;body.lastTime=now;
  };
  const endDrag=(event:ReactPointerEvent<HTMLElement>,id:string)=>{
+  if(!motionEnabled)return;
   const body=bodies.current.get(id);if(!body)return;
   body.dragging=false;
   if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
@@ -156,12 +164,12 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
  };
  if(active.length===0)return null;
  return <div className="notice-physics-layer" aria-label={text.tag}>
-  {active.map(notice=><article key={notice.id} ref={el=>{if(el)cards.current.set(notice.id,el);else cards.current.delete(notice.id)}} className="notice-float-card" onPointerDown={e=>startDrag(e,notice.id)} onPointerMove={e=>moveDrag(e,notice.id)} onPointerUp={e=>endDrag(e,notice.id)} onPointerCancel={e=>endDrag(e,notice.id)} aria-label={notice.title}>
+  {active.map(notice=><article key={notice.id} ref={el=>{if(el)cards.current.set(notice.id,el);else cards.current.delete(notice.id)}} className={'notice-float-card '+(!motionEnabled?'is-static':'')} onPointerDown={e=>startDrag(e,notice.id)} onPointerMove={e=>moveDrag(e,notice.id)} onPointerUp={e=>endDrag(e,notice.id)} onPointerCancel={e=>endDrag(e,notice.id)} aria-label={notice.title}>
    <div className="notice-float-heading"><span className="notice-float-icon"><Bell size={16}/></span><span className="notice-float-label">{text.tag}</span><time dateTime={notice.createdAt}>{text.date(notice.createdAt)}</time><button type="button" className="notice-float-close" aria-label={text.close} title={text.close} onPointerDown={e=>e.stopPropagation()} onClick={()=>dismiss(notice.id)}><X size={16}/></button></div>
    <h3>{notice.title}</h3>
    <p>{notice.body.length>150?notice.body.slice(0,150)+'…':notice.body}</p>
    {notice.placeEnabled&&notice.place?.name&&<div className="notice-float-meta"><MapPin size={13}/><span>{notice.place.name}</span></div>}
-   {notice.dateEnabled&&notice.timeEnabled&&notice.scheduleType!=='daily'&&notice.startDate&&notice.endDate&&notice.startTime&&notice.endTime?<div className="notice-float-meta"><CalendarDays size={13}/><span>{notice.startDate.replace(/-/g,'.')+' '+notice.startTime+' – '+notice.endDate.replace(/-/g,'.')+' '+notice.endTime}</span></div>:<>{notice.dateEnabled&&notice.startDate&&notice.endDate&&<div className="notice-float-meta"><CalendarDays size={13}/><span>{notice.startDate===notice.endDate?new Date(notice.startDate+'T00:00:00').toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US'):(new Date(notice.startDate+'T00:00:00').toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US')+' – '+new Date(notice.endDate+'T00:00:00').toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US'))}</span></div>}
+   {notice.dateEnabled&&notice.timeEnabled&&notice.scheduleType!=='daily'&&notice.startDate&&notice.endDate&&notice.startTime&&notice.endTime?<div className="notice-float-meta"><CalendarDays size={13}/><span>{formatDate(notice.startDate)+' '+notice.startTime+' – '+formatDate(notice.endDate)+' '+notice.endTime}</span></div>:<>{notice.dateEnabled&&notice.startDate&&notice.endDate&&<div className="notice-float-meta"><CalendarDays size={13}/><span>{notice.startDate===notice.endDate?formatDate(notice.startDate):(new Date(notice.startDate+'T00:00:00').toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US')+' – '+formatDate(notice.endDate))}</span></div>}
    {notice.timeEnabled&&notice.startTime&&notice.endTime&&<div className="notice-float-meta"><Clock size={13}/><span>{(notice.scheduleType==='daily'?(siteLanguage==='ko'?'매일 ':'Daily '):'')+notice.startTime+' – '+notice.endTime}</span></div>}</>}
    <div className="notice-float-actions"><button type="button" className="notice-float-open" onPointerDown={e=>e.stopPropagation()} onClick={()=>openRef.current(notice.id)}>{text.open}<ExternalLink size={13}/></button><button type="button" className="notice-float-hide" onPointerDown={e=>e.stopPropagation()} onClick={()=>hideForever(notice.id)}>{text.hide}</button></div>
   </article>)}
