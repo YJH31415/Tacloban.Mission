@@ -7,7 +7,6 @@ type SiteLanguage='ko'|'en'|'waray';
 type Props={notices:NoticeItem[];siteLanguage:SiteLanguage;onOpenNotice:(id:string)=>void};
 type Body={id:string;x:number;y:number;vx:number;vy:number;width:number;height:number;dragging:boolean;lastX:number;lastY:number;lastTime:number};
 const HIDDEN_KEY='tm-notice-popups-hidden';
-const SESSION_KEY='tm-notice-popups-dismissed';
 const readIds=(key:string,storage:Storage):string[]=>{try{const value=JSON.parse(storage.getItem(key)||'[]');return Array.isArray(value)?value.filter((x):x is string=>typeof x==='string'):[]}catch{return []}};
 const saveIds=(key:string,ids:string[],storage:Storage)=>{try{storage.setItem(key,JSON.stringify(ids))}catch{}};
 const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
@@ -17,7 +16,7 @@ const MASS=1;
 
 export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
  const [permanentlyHidden,setPermanentlyHidden]=useState<string[]>(()=>readIds(HIDDEN_KEY,localStorage));
- const [sessionDismissed,setSessionDismissed]=useState<string[]>(()=>readIds(SESSION_KEY,sessionStorage));
+ const [sessionDismissed,setSessionDismissed]=useState<string[]>([]);
  const bodies=useRef(new Map<string,Body>());
  const cards=useRef(new Map<string,HTMLElement>());
  const frame=useRef<number|null>(null);
@@ -26,13 +25,13 @@ export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
  siteLanguage==='waray'?{tag:'Importante nga pahibaro',open:'Kitaa an pahibaro',hide:'Ayaw na ipakita',close:'Sirad-i',date:(d:string)=>new Date(d).toLocaleDateString('en-US')}:
  {tag:'Important notice',open:'View announcement',hide:'Don’t show again',close:'Dismiss',date:(d:string)=>new Date(d).toLocaleDateString('en-US')};
  useEffect(()=>{openRef.current=onOpenNotice},[onOpenNotice]);
- const active=notices.filter(n=>n.published&&n.important&&!permanentlyHidden.includes(n.id)&&!sessionDismissed.includes(n.id));
+ const active=enabled?notices.filter(n=>n.published&&n.important&&!permanentlyHidden.includes(n.id)&&!sessionDismissed.includes(n.id)):[];
  const activeKey=active.map(n=>`${n.id}:${n.title}:${n.body}:${n.createdAt}`).join('|');
 
  useEffect(()=>{
   const width=window.innerWidth,height=window.innerHeight;
   const margin=20,gap=12;
-  const entries=active.map((notice,index)=>({notice,index,element:cards.current.get(notice.id)})).filter((entry):entry is {notice:NoticeItem;index:number;element:HTMLArticleElement}=>!!entry.element);
+  const entries=active.map((notice,index)=>({notice,index,element:cards.current.get(notice.id)})).filter((entry):entry is {notice:NoticeItem;index:number;element:HTMLElement}=>!!entry.element);
   let columnX=width-margin;
   let columnBottom=height-margin;
   let columnWidth=0;
@@ -111,7 +110,7 @@ export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
   return()=>{alive=false;if(frame.current!==null)cancelAnimationFrame(frame.current);window.removeEventListener('resize',resize);bodies.current.clear()};
  },[activeKey,active.length]);
 
- const dismiss=(id:string)=>{const next=[...sessionDismissed,id];setSessionDismissed(next);saveIds(SESSION_KEY,next,sessionStorage);bodies.current.delete(id)};
+ const dismiss=(id:string)=>{setSessionDismissed(current=>current.includes(id)?current:[...current,id]);bodies.current.delete(id)};
  const hideForever=(id:string)=>{const next=[...permanentlyHidden,id];setPermanentlyHidden(next);saveIds(HIDDEN_KEY,next,localStorage);bodies.current.delete(id)};
  const startDrag=(event:ReactPointerEvent<HTMLElement>,id:string)=>{
   if((event.target as HTMLElement).closest('button,a'))return;
@@ -120,7 +119,7 @@ export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
   body.dragging=true;body.lastX=event.clientX;body.lastY=event.clientY;body.lastTime=performance.now();body.vx=0;body.vy=0;
   (event.currentTarget as HTMLElement).dataset.dragging='true';
  };
- const moveDrag=(event:React.PointerEvent<HTMLElement>,id:string)=>{
+ const moveDrag=(event:ReactPointerEvent<HTMLElement>,id:string)=>{
   const body=bodies.current.get(id);if(!body?.dragging)return;
   const now=performance.now(),dt=Math.max(.008,(now-body.lastTime)/1000);
   const dx=event.clientX-body.lastX,dy=event.clientY-body.lastY;
