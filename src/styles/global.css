@@ -405,3 +405,23 @@ html[data-display-mode="dark"] .history-calendar-day.has-update.selected:active{
 .glass-nav .flight-link{margin-left:auto;flex:none;display:flex;align-items:center;gap:7px;padding:9px 13px;color:#173a27;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.58);border-radius:99px;white-space:nowrap}
 @media(max-width:700px){.topbar{top:calc(env(safe-area-inset-top,0px) + 12px);padding:0 12px}.glass-nav{min-height:54px;padding:6px 8px;gap:8px;border-radius:18px}.glass-nav .glass-icon{width:38px;height:38px}.glass-nav .wordmark{font-size:22px}.glass-nav .flight-link{padding:8px 10px;font-size:12px}}
 @media(max-width:380px){.glass-nav .flight-link{gap:5px;padding:7px 8px;font-size:11px}.glass-nav .wordmark{font-size:20px}}
+
+/* Solar glass location picker */
+.solar-location-current{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid #dce8da;border-radius:13px;background:#f5f9f3;color:#35523b;margin:14px 0}
+.solar-location-current>div{display:grid;gap:3px;min-width:0;flex:1}.solar-location-current small{font-size:11px;color:#819084;font-variant-numeric:tabular-nums}
+.solar-location-current>button,.solar-location-actions>button,.solar-location-search-row>button,.solar-location-coordinates>button{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dce7da;border-radius:10px;padding:10px 12px;background:#fff;color:#31583b;font-size:12px;font-weight:750;white-space:nowrap}
+.solar-location-map{height:330px;border:1px solid #dfe7dd;border-radius:15px;overflow:hidden;margin-top:12px}
+.solar-location-actions{margin:13px 0}
+.solar-location-search label,.solar-location-coordinates label{display:grid;gap:7px;color:#68796c;font-size:12px;font-weight:700}
+.solar-location-search-row{display:flex;gap:8px}.solar-location-search-row input,.solar-location-coordinates input{min-width:0;width:100%;padding:12px;border:1px solid #dce5da;border-radius:10px;background:#fff;color:#26392c}
+.solar-location-search-row>button{flex:none}
+.solar-location-results{display:grid;gap:5px;margin-top:8px}
+.solar-location-results>button{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e3eae1;border-radius:10px;background:#fff;color:#405747;text-align:left}
+.solar-location-results>button span{display:grid;gap:3px;font-size:12px}.solar-location-results>button small{color:#89968c;font-size:10px}
+.solar-location-coordinates{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:9px;margin-top:15px}
+.solar-location-message{padding:10px 12px;border-radius:10px;background:#edf5e9;color:#365b3b;font-size:12px;line-height:1.6}
+.solar-location-picker .settings-hint{display:block;margin-top:10px;line-height:1.6}
+@media(max-width:560px){.solar-location-current{flex-wrap:wrap}.solar-location-current>div{min-width:calc(100% - 45px)}.solar-location-current>button{width:100%}.solar-location-coordinates{grid-template-columns:1fr 1fr}.solar-location-coordinates>button{grid-column:span 2}.solar-location-map{height:290px}}
+html[data-display-mode="dark"] .solar-location-current,html[data-display-mode="dark"] .solar-location-results>button{background:#223328;border-color:#405746;color:#e0e9e0}
+html[data-display-mode="dark"] .solar-location-current small,html[data-display-mode="dark"] .solar-location-results>button small{color:#b2c0b4}
+html[data-display-mode="dark"] .solar-location-search-row input,html[data-display-mode="dark"] .solar-location-coordinates input{background:#142119;border-color:#405546;color:#e4ece4}
