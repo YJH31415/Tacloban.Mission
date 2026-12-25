@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {MapPin,LocateFixed,Search,Check} from 'lucide-react';
 import maplibregl from 'maplibre-gl';
 type SolarLocation={lat:number;lon:number;name:string};
-const DEFAULT:SolarLocation={lat:11.244,lon:-125.003,name:'Tacloban, Philippines'};
+const DEFAULT:SolarLocation={lat:11.244,lon:125.003,name:'Tacloban, Philippines'};
 const read=():SolarLocation=>{try{const v=JSON.parse(localStorage.getItem('tm-solar-location')||'null');if(v&&Number.isFinite(v.lat)&&Number.isFinite(v.lon)&&v.lat>=-90&&v.lat<=90&&v.lon>=-180&&v.lon<=180)return v}catch{}return DEFAULT};
 export default function SolarLocationPicker({siteLanguage}:{siteLanguage:'ko'|'en'|'waray'}){
  const ko=siteLanguage==='ko',tr=(k:string,e:string)=>ko?k:e;
