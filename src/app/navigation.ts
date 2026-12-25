@@ -1,4 +1,4 @@
 import {Home,Info,ClipboardList,Plane,MapPin,CalendarDays,Backpack,Languages,MessageCircleQuestion,Images,Music2,Phone,Settings,CloudSun} from 'lucide-react';
-export type Page='home'|'details'|'apply'|'flight'|'about'|'schedule'|'packing'|'language'|'qa'|'gallery'|'music'|'emergency'|'weather'|'settings'|'admin';
-export const validPages:Page[]=['home','details','apply','flight','about','schedule','packing','language','qa','gallery','music','emergency','weather','settings','admin'];
+export type Page='home'|'details'|'apply'|'flight'|'about'|'schedule'|'packing'|'language'|'qa'|'gallery'|'music'|'emergency'|'weather'|'notices'|'settings'|'admin';
+export const validPages:Page[]=['home','details','apply','flight','about','schedule','packing','language','qa','gallery','music','emergency','weather','notices','settings','admin'];
 export const menus:[Page,string,any][]=[['emergency','비상 연락망',Phone],['home','홈으로',Home],['weather','날씨',CloudSun],['details','자세히 보기',Info],['apply','신청 안내',ClipboardList],['flight','비행 정보',Plane],['about','About 타클로반',MapPin],['schedule','일정',CalendarDays],['packing','준비물',Backpack],['language','언어 배우기',Languages],['qa','Q&A',MessageCircleQuestion],['gallery','선교 갤러리',Images],['music','CCM 플레이리스트',Music2],['admin','관리자',Settings]];
