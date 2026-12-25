@@ -425,3 +425,13 @@ html[data-display-mode="dark"] .history-calendar-day.has-update.selected:active{
 html[data-display-mode="dark"] .solar-location-current,html[data-display-mode="dark"] .solar-location-results>button{background:#223328;border-color:#405746;color:#e0e9e0}
 html[data-display-mode="dark"] .solar-location-current small,html[data-display-mode="dark"] .solar-location-results>button small{color:#b2c0b4}
 html[data-display-mode="dark"] .solar-location-search-row input,html[data-display-mode="dark"] .solar-location-coordinates input{background:#142119;border-color:#405546;color:#e4ece4}
+
+
+/* Make solar-time OKLCH reflections perceptible without washing out their hue. */
+.scrim>.drawer.glass-drawer:before{
+  mix-blend-mode:normal;
+  background:
+    linear-gradient(var(--sun-angle),transparent 12%,rgba(255,255,255,calc(var(--sun-alpha)*.34)) 47%,transparent 82%),
+    radial-gradient(ellipse at var(--sun-x) var(--sun-y),var(--sun-edge),transparent 62%),
+    linear-gradient(110deg,rgba(255,255,255,.18),transparent 28%,rgba(255,255,255,.035) 70%,rgba(255,255,255,.12));
+}
