@@ -108,7 +108,7 @@ export default function NoticePopups({notices,siteLanguage,enabled,onOpenNotice}
   const resize=()=>{bodies.current.forEach(body=>{body.x=clamp(body.x,0,Math.max(0,window.innerWidth-body.width));body.y=clamp(body.y,0,Math.max(0,window.innerHeight-body.height));updateElement(body)})};
   window.addEventListener('resize',resize);
   return()=>{alive=false;if(frame.current!==null)cancelAnimationFrame(frame.current);window.removeEventListener('resize',resize);bodies.current.clear()};
- },[activeKey,active.length]);
+ },[activeKey,active.length,enabled]);
 
  const dismiss=(id:string)=>{setSessionDismissed(current=>current.includes(id)?current:[...current,id]);bodies.current.delete(id)};
  const hideForever=(id:string)=>{const next=[...permanentlyHidden,id];setPermanentlyHidden(next);saveIds(HIDDEN_KEY,next,localStorage);bodies.current.delete(id)};
