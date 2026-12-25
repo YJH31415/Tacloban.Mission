@@ -1,0 +1,147 @@
+import {useEffect,useRef,useState} from 'react';
+import {Bell,ExternalLink,X} from 'lucide-react';
+import type {NoticeItem} from '../admin/content';
+
+type SiteLanguage='ko'|'en'|'waray';
+type Props={notices:NoticeItem[];siteLanguage:SiteLanguage;onOpenNotice:(id:string)=>void};
+type Body={id:string;x:number;y:number;vx:number;vy:number;width:number;height:number;dragging:boolean;lastX:number;lastY:number;lastTime:number};
+const HIDDEN_KEY='tm-notice-popups-hidden';
+const SESSION_KEY='tm-notice-popups-dismissed';
+const readIds=(key:string,storage:Storage):string[]=>{try{const value=JSON.parse(storage.getItem(key)||'[]');return Array.isArray(value)?value.filter((x):x is string=>typeof x==='string'):[]}catch{return []}};
+const saveIds=(key:string,ids:string[],storage:Storage)=>{try{storage.setItem(key,JSON.stringify(ids))}catch{}};
+const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
+const MAX_SPEED=820;
+const RESTITUTION=.78;
+const MASS=1;
+
+export default function NoticePopups({notices,siteLanguage,onOpenNotice}:Props){
+ const [permanentlyHidden,setPermanentlyHidden]=useState<string[]>(()=>readIds(HIDDEN_KEY,localStorage));
+ const [sessionDismissed,setSessionDismissed]=useState<string[]>(()=>readIds(SESSION_KEY,sessionStorage));
+ const bodies=useRef(new Map<string,Body>());
+ const cards=useRef(new Map<string,HTMLArticleElement>());
+ const frame=useRef<number|null>(null);
+ const openRef=useRef(onOpenNotice);
+ const text=siteLanguage==='ko'?{tag:'중요 공지',open:'공지사항 확인',hide:'다시 보지 않기',close:'닫기',date:(d:string)=>new Date(d).toLocaleDateString('ko-KR')}:
+ siteLanguage==='waray'?{tag:'Importante nga pahibaro',open:'Kitaa an pahibaro',hide:'Ayaw na ipakita',close:'Sirad-i',date:(d:string)=>new Date(d).toLocaleDateString('en-US')}:
+ {tag:'Important notice',open:'View announcement',hide:'Don’t show again',close:'Dismiss',date:(d:string)=>new Date(d).toLocaleDateString('en-US')};
+ useEffect(()=>{openRef.current=onOpenNotice},[onOpenNotice]);
+ const active=notices.filter(n=>n.published&&n.important&&!permanentlyHidden.includes(n.id)&&!sessionDismissed.includes(n.id));
+ const activeKey=active.map(n=>n.id).join('|');
+
+ useEffect(()=>{
+  const root=document.documentElement;
+  const width=window.innerWidth,height=window.innerHeight;
+  const margin=20,gap=12;
+  const entries=active.map((notice,index)=>({notice,index,element:cards.current.get(notice.id)})).filter((entry):entry is {notice:NoticeItem;index:number;element:HTMLArticleElement}=>!!entry.element);
+  let columnX=width-margin;
+  let columnBottom=height-margin;
+  let columnWidth=0;
+  entries.forEach(({notice,index,element})=>{
+   const rect=element.getBoundingClientRect();
+   const w=rect.width||Math.min(360,width-32);
+   const h=rect.height||180;
+   if(columnBottom-h<margin){columnX-=columnWidth+gap;columnBottom=height-margin;columnWidth=0}
+   let x=columnX-w;
+   if(x<margin){x=clamp(width-margin-w,margin,Math.max(margin,width-w-margin));columnBottom=height-margin-(index*(h+gap))}
+   let y=columnBottom-h;
+   y=clamp(y,margin,Math.max(margin,height-h-margin));
+   const body:Body={id:notice.id,x,y,vx:(index%2===0?1:-1)*(18+index%3*5),vy:(index%2===0?-1:1)*(13+index%4*4),width:w,height:h,dragging:false,lastX:0,lastY:0,lastTime:0};
+   bodies.current.set(notice.id,body);
+   element.style.left='0px';element.style.top='0px';element.style.transform=`translate3d(${x}px,${y}px,0)`;
+   columnBottom=y-gap;columnWidth=Math.max(columnWidth,w);
+  });
+  const updateElement=(body:Body)=>{const el=cards.current.get(body.id);if(el)el.style.transform=`translate3d(${body.x}px,${body.y}px,0)`};
+  let previous=performance.now();
+  let alive=true;
+  const wall=(body:Body)=>{
+   const maxX=Math.max(0,window.innerWidth-body.width),maxY=Math.max(0,window.innerHeight-body.height);
+   if(body.x<0){body.x=0;body.vx=Math.abs(body.vx)*RESTITUTION}
+   else if(body.x>maxX){body.x=maxX;body.vx=-Math.abs(body.vx)*RESTITUTION}
+   if(body.y<0){body.y=0;body.vy=Math.abs(body.vy)*RESTITUTION}
+   else if(body.y>maxY){body.y=maxY;body.vy=-Math.abs(body.vy)*RESTITUTION}
+  };
+  const collide=(a:Body,b:Body)=>{
+   const overlapX=Math.min(a.x+a.width-b.x-b.width,a.x+a.width-b.x,b.x+b.width-a.x);
+   const overlapY=Math.min(a.y+a.height-b.y-b.height,a.y+a.height-b.y,b.y+b.height-a.y);
+   if(overlapX<=0||overlapY<=0)return;
+   let nx=0,ny=0,penetration=0;
+   const acx=a.x+a.width/2,acy=a.y+a.height/2,bcx=b.x+b.width/2,bcy=b.y+b.height/2;
+   if(overlapX<overlapY){nx=bcx>=acx?1:-1;penetration=overlapX}
+   else{ny=bcy>=acy?1:-1;penetration=overlapY}
+   const invA=a.dragging?0:1/MASS,invB=b.dragging?0:1/MASS,total=invA+invB;
+   if(total===0)return;
+   const relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+   if(relative<0){
+    const impulse=-(1+RESTITUTION)*relative/total;
+    a.vx-=impulse*invA*nx;a.vy-=impulse*invA*ny;
+    b.vx+=impulse*invB*nx;b.vy+=impulse*invB*ny;
+   }
+   const correction=Math.max(penetration-.5,0)*.82/total;
+   a.x-=correction*invA*nx;a.y-=correction*invA*ny;
+   b.x+=correction*invB*nx;b.y+=correction*invB*ny;
+  };
+  const tick=(now:number)=>{
+   if(!alive)return;
+   const elapsed=Math.min(.032,Math.max(.001,(now-previous)/1000));previous=now;
+   const all=[...bodies.current.values()];
+   const fastest=Math.max(0,...all.map(b=>Math.hypot(b.vx,b.vy)));
+   const steps=clamp(Math.ceil(fastest*elapsed/7),1,8);
+   const dt=elapsed/steps;
+   for(let step=0;step<steps;step++){
+    for(const body of all){if(!body.dragging){body.x+=body.vx*dt;body.y+=body.vy*dt}}
+    for(let pass=0;pass<3;pass++){
+     for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)collide(all[i],all[j]);
+     all.forEach(wall);
+    }
+   }
+   all.forEach(body=>{
+    if(!body.dragging){
+     const damping=Math.pow(.994,elapsed*60);
+     body.vx*=damping;body.vy*=damping;
+     const speed=Math.hypot(body.vx,body.vy);
+     if(speed>MAX_SPEED){body.vx=body.vx/speed*MAX_SPEED;body.vy=body.vy/speed*MAX_SPEED}
+    }
+    updateElement(body);
+   });
+   frame.current=requestAnimationFrame(tick);
+  };
+  frame.current=requestAnimationFrame(tick);
+  const resize=()=>{bodies.current.forEach(body=>{body.x=clamp(body.x,0,Math.max(0,window.innerWidth-body.width));body.y=clamp(body.y,0,Math.max(0,window.innerHeight-body.height));updateElement(body)})};
+  window.addEventListener('resize',resize);
+  return()=>{alive=false;if(frame.current!==null)cancelAnimationFrame(frame.current);window.removeEventListener('resize',resize);bodies.current.clear()};
+ },[activeKey,active.length]);
+
+ const dismiss=(id:string)=>{const next=[...sessionDismissed,id];setSessionDismissed(next);saveIds(SESSION_KEY,next,sessionStorage);bodies.current.delete(id)};
+ const hideForever=(id:string)=>{const next=[...permanentlyHidden,id];setPermanentlyHidden(next);saveIds(HIDDEN_KEY,next,localStorage);bodies.current.delete(id)};
+ const startDrag=(event:React.PointerEvent<HTMLElement>,id:string)=>{
+  if((event.target as HTMLElement).closest('button,a'))return;
+  const body=bodies.current.get(id);if(!body)return;
+  event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);
+  body.dragging=true;body.lastX=event.clientX;body.lastY=event.clientY;body.lastTime=performance.now();body.vx=0;body.vy=0;
+  (event.currentTarget as HTMLElement).dataset.dragging='true';
+ };
+ const moveDrag=(event:React.PointerEvent<HTMLElement>,id:string)=>{
+  const body=bodies.current.get(id);if(!body?.dragging)return;
+  const now=performance.now(),dt=Math.max(.008,(now-body.lastTime)/1000);
+  const dx=event.clientX-body.lastX,dy=event.clientY-body.lastY;
+  body.x=clamp(body.x+dx,0,Math.max(0,window.innerWidth-body.width));
+  body.y=clamp(body.y+dy,0,Math.max(0,window.innerHeight-body.height));
+  body.vx=clamp(dx/dt,-MAX_SPEED,MAX_SPEED);body.vy=clamp(dy/dt,-MAX_SPEED,MAX_SPEED);
+  body.lastX=event.clientX;body.lastY=event.clientY;body.lastTime=now;
+ };
+ const endDrag=(event:React.PointerEvent<HTMLElement>,id:string)=>{
+  const body=bodies.current.get(id);if(!body)return;
+  body.dragging=false;
+  if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
+  delete (event.currentTarget as HTMLElement).dataset.dragging;
+ };
+ if(active.length===0)return null;
+ return <div className="notice-physics-layer" aria-label={text.tag}>
+  {active.map(notice=><article key={notice.id} ref={el=>{if(el)cards.current.set(notice.id,el);else cards.current.delete(notice.id)}} className="notice-float-card" onPointerDown={e=>startDrag(e,notice.id)} onPointerMove={e=>moveDrag(e,notice.id)} onPointerUp={e=>endDrag(e,notice.id)} onPointerCancel={e=>endDrag(e,notice.id)} aria-label={notice.title}>
+   <div className="notice-float-heading"><span className="notice-float-icon"><Bell size={16}/></span><span className="notice-float-label">{text.tag}</span><time dateTime={notice.createdAt}>{text.date(notice.createdAt)}</time><button type="button" className="notice-float-close" aria-label={text.close} title={text.close} onPointerDown={e=>e.stopPropagation()} onClick={()=>dismiss(notice.id)}><X size={16}/></button></div>
+   <h3>{notice.title}</h3>
+   <p>{notice.body.length>150?notice.body.slice(0,150)+'…':notice.body}</p>
+   <div className="notice-float-actions"><button type="button" className="notice-float-open" onPointerDown={e=>e.stopPropagation()} onClick={()=>openRef.current(notice.id)}>{text.open}<ExternalLink size={13}/></button><button type="button" className="notice-float-hide" onPointerDown={e=>e.stopPropagation()} onClick={()=>hideForever(notice.id)}>{text.hide}</button></div>
+  </article>)}
+ </div>;
+}
