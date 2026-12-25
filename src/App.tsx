@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Info,ClipboardList,Plane,MapPin,CalendarDays,Backpack,Languages,MessageCircleQuestion,Images,Music2,Phone,Settings,CloudSun,Bell,ChevronLeft,ChevronRight,ArrowRight,WifiOff,Check,ShieldCheck,Heart,Church,Globe2,Play,Sun,Moon,Monitor} from 'lucide-react';
 import Header from './components/layout/Header';
+import NoticePopups from './components/NoticePopups';
 import {useSolarGlass} from './hooks/useSolarGlass';
 import SideMenu from './components/layout/SideMenu';
 import BottomDock from './components/layout/BottomDock';
@@ -154,6 +155,7 @@ const clearOfflineData=async()=>{
 };
 
 const go=(p:Page)=>{if(p==='settings')setSettingsSection('home');if(p==='notices')setSelectedNoticeId(null);if(p===page){setDrawer(false);return}const depth=navDepth+1;setNavDepth(depth);setPage(p);setDrawer(false);window.history.pushState({page:p,depth},'', '#'+p);window.scrollTo(0,0)};
+const openNoticeFromPopup=(id:string)=>{setSelectedNoticeId(id);if(!readNoticeIds.includes(id)){const next=[...readNoticeIds,id];setReadNoticeIds(next);put('tm-notice-reads',next)}const depth=navDepth+1;setNavDepth(depth);setPage('notices');setDrawer(false);window.history.pushState({page:'notices',depth},'','#notices');window.scrollTo(0,0)};
 const d=date?Math.ceil((new Date(date+'T00:00:00').getTime()-new Date(new Date().toDateString()).getTime())/86400000):null;
 const dday=d===null?ui('날짜 미정','Date TBD'):d===0?'D-DAY':d>0?'D-'+d:'D+'+Math.abs(d);
 const scheduleDays=[...new Set(content.schedule.map(x=>x.day))].sort((a,b)=>a-b);
@@ -174,6 +176,7 @@ const upload=(files:FileList|null)=>{if(!files)return;Array.from(files).forEach(
 return <div className="app">
 {!online&&<div className="offline"><WifiOff size={14}/>{ui('오프라인 · 저장된 정보만 표시','Offline · Showing saved information')}</div>}
 <Header siteLanguage={siteLanguage} unreadCount={content.notices.filter(n=>n.published&&!readNoticeIds.includes(n.id)).length} onOpenMenu={()=>setDrawer(true)} onNavigate={go}/>
+{page==='home'&&<NoticePopups notices={content.notices} siteLanguage={siteLanguage} onOpenNotice={openNoticeFromPopup}/ >}
 {drawer&&<SideMenu page={page} siteLanguage={siteLanguage} onNavigate={go} onClose={()=>setDrawer(false)}/ >}
 <main>
 {page==='notices'&&wrap(ui('공지사항','Notices'),ui('관리자가 등록한 공지사항을 확인하세요.','Read announcements from the administrator.'),<div className="notice-list">{selectedNoticeId&&content.notices.find(n=>n.id===selectedNoticeId&&n.published)?(()=>{const notice=content.notices.find(n=>n.id===selectedNoticeId&&n.published)!;return <article className="surface notice-detail"><button type="button" className="notice-back" onClick={()=>setSelectedNoticeId(null)}><ChevronLeft size={17}/>{ui('공지 목록','All notices')}</button><div className="notice-meta">{notice.important&&<span className="notice-important">{ui('중요','Important')}</span>}<time dateTime={notice.createdAt}>{new Date(notice.createdAt).toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US')}</time></div><h2>{notice.title}</h2><p>{notice.body}</p></article>})():<>{content.notices.filter(n=>n.published).slice().sort((a,b)=>Number(b.important)-Number(a.important)||new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime()).map(notice=><button type="button" className={'surface notice-card '+(readNoticeIds.includes(notice.id)?'is-read':'is-unread')} key={notice.id} onClick={()=>{setSelectedNoticeId(notice.id);if(!readNoticeIds.includes(notice.id)){const next=[...readNoticeIds,notice.id];setReadNoticeIds(next);put('tm-notice-reads',next)}}}><span className="notice-card-top">{notice.important&&<span className="notice-important">{ui('중요','Important')}</span>}<time dateTime={notice.createdAt}>{new Date(notice.createdAt).toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US')}</time>{!readNoticeIds.includes(notice.id)&&<i/>}</span><b>{notice.title}</b><p>{notice.body.length>120?notice.body.slice(0,120)+'…':notice.body}</p></button>)}{!content.notices.some(n=>n.published)&&<div className="surface empty"><Bell size={40}/><h2>{ui('등록된 공지사항이 없습니다.','No notices yet.')}</h2></div>}</>}</div>)}
