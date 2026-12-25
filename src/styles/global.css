@@ -435,3 +435,30 @@ html[data-display-mode="dark"] .solar-location-search-row input,html[data-displa
     radial-gradient(ellipse at var(--sun-x) var(--sun-y),var(--sun-edge),transparent 62%),
     linear-gradient(110deg,rgba(255,255,255,.18),transparent 28%,rgba(255,255,255,.035) 70%,rgba(255,255,255,.12));
 }
+
+
+/* Reusable solar-responsive glass surface.
+   Add .solar-glass to any glassmorphism element to opt it into the shared sun effect.
+   The existing navigation/drawer styling is intentionally left untouched. */
+.solar-glass{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.solar-glass::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  border-radius:inherit;
+  background:
+    linear-gradient(var(--sun-angle),transparent 10%,oklch(1 0 0 / calc(var(--sun-alpha)*.26)) 46%,transparent 82%),
+    radial-gradient(ellipse at var(--sun-x) var(--sun-y),var(--sun-color),transparent 68%),
+    radial-gradient(ellipse at var(--sun-x) var(--sun-y),var(--sun-edge),transparent 57%);
+  mix-blend-mode:screen;
+}
+.solar-glass>*{
+  position:relative;
+  z-index:1;
+}
