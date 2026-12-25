@@ -52,7 +52,7 @@ export function useSolarGlass(){
       frame=window.setTimeout(render,60000) as unknown as number;
     };
     render();
-    const onLocationChange=()=>render();
+    const onLocationChange=()=>{window.clearTimeout(frame);render()};
     window.addEventListener('tm-solar-location-change',onLocationChange);
     return()=>{alive=false;window.clearTimeout(frame);window.removeEventListener('tm-solar-location-change',onLocationChange)};
   },[]);
