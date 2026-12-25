@@ -532,3 +532,12 @@ html[data-display-mode="dark"] .notice-extra-fields input,html[data-display-mode
 html[data-display-mode="dark"] .notice-detail-extra{border-color:#344438}
 html[data-display-mode="dark"] .notice-detail-meta-row span,html[data-display-mode="dark"] .notice-float-meta{color:#c0d0c4}
 @media(max-width:520px){.notice-date-fields{grid-template-columns:1fr}.notice-extra-editor{padding:12px}.notice-location-map{height:210px}.notice-location-map .map{min-height:210px}}
+
+.notice-datetime-range{display:grid;gap:10px}
+.notice-datetime-range>label{display:grid;gap:7px;padding:12px;border:1px solid #dce6da;border-radius:12px;background:rgba(255,255,255,.78)}
+.notice-datetime-range>label>span{color:#647568;font-size:12px;font-weight:750}
+.notice-datetime-range input{width:100%;min-width:0;padding:12px;border:1px solid #dce6da;border-radius:10px;background:#fff;color:#26392c;font:inherit;font-variant-numeric:tabular-nums}
+.notice-datetime-arrow{display:flex;align-items:center;justify-content:center;color:#849187;font-size:11px;font-weight:700}
+html[data-display-mode="dark"] .notice-datetime-range>label{background:#223328;border-color:#405546}
+html[data-display-mode="dark"] .notice-datetime-range>label>span{color:#d9ead8}
+html[data-display-mode="dark"] .notice-datetime-range input{background:#142119;border-color:#405546;color:#e4ece4}
