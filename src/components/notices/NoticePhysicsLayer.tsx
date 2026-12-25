@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {X,EyeOff,Bell} from 'lucide-react';
+import {X,EyeOff,Bell,MapPin,CalendarDays,Clock} from 'lucide-react';
 import type {NoticeItem} from '../../admin/content';
 
 type Popup={id:string;notice:NoticeItem;x:number;y:number;vx:number;vy:number;w:number;h:number;dragging:boolean;mass:number;lastX:number;lastY:number;lastT:number};
@@ -34,7 +34,7 @@ export default function NoticePhysicsLayer({notices,language}:Props){
   const w=window.innerWidth,h=window.innerHeight;
   const next=[...current];
   fresh.forEach((notice,index)=>{
-   const width=Math.min(320,w-28),height=Math.min(190,Math.max(142,96+Math.min(notice.body.length,100)*.65));
+   const width=Math.min(320,w-28),extraRows=Number(!!(notice.locationEnabled&&notice.locationName))+Number(!!(notice.dateEnabled&&notice.startDate&&notice.endDate))+Number(!!(notice.timeEnabled&&notice.startTime&&notice.endTime)),height=Math.min(250,Math.max(160,112+Math.min(notice.body.length,100)*.65+extraRows*20));
    let x=Math.max(14,w-width-24-(index%2)*18),y=Math.max(82,h-height-26-Math.floor(index/2)*(height+14));
    for(let tries=0;tries<24;tries++){
     const overlap=next.some(p=>x<p.x+p.w+12&&x+width+12>p.x&&y<p.y+p.h+12&&y+height+12>p.y);
@@ -107,6 +107,7 @@ export default function NoticePhysicsLayer({notices,language}:Props){
   {items.map(p=><div key={p.id} className={'notice-physics-popup'+(p.dragging?' is-dragging':'')} style={{transform:`translate3d(${p.x}px,${p.y}px,0)`,width:p.w,minHeight:p.h}} onPointerDown={e=>startDrag(p.id,e)} onPointerMove={e=>moveDrag(p.id,e)} onPointerUp={()=>endDrag(p.id)} onPointerCancel={()=>endDrag(p.id)} onClick={()=>{if(!dragMoved.current[p.id])fling(p.id);dragMoved.current[p.id]=false}}>
    <div className="notice-physics-head"><span><Bell size={13}/>{tx('중요 공지','IMPORTANT','Importante nga pahibaro')}</span><button type="button" aria-label={tx('닫기','Close','Isira')} onClick={()=>remove(p.id)}><X size={15}/></button></div>
    <strong>{p.notice.title}</strong><p>{p.notice.body}</p>
+   {(p.notice.locationEnabled||p.notice.dateEnabled||p.notice.timeEnabled)&&<div className="notice-physics-info">{p.notice.locationEnabled&&p.notice.locationName&&<span><MapPin size={12}/>{p.notice.locationName}</span>}{p.notice.dateEnabled&&p.notice.startDate&&p.notice.endDate&&<span><CalendarDays size={12}/>{new Date(p.notice.startDate+'T00:00:00').toLocaleDateString(language==='ko'?'ko-KR':'en-US')}{p.notice.endDate!==p.notice.startDate?' – '+new Date(p.notice.endDate+'T00:00:00').toLocaleDateString(language==='ko'?'ko-KR':'en-US'):''}</span>}{p.notice.timeEnabled&&p.notice.startTime&&p.notice.endTime&&<span><Clock size={12}/>{p.notice.startTime} – {p.notice.endTime}</span>}</div>}
    <div className="notice-physics-foot"><span>{tx('클릭하거나 드래그해 보세요','Click or drag me','I-click o guyura ako')}</span><button type="button" onClick={()=>hideForever(p.id)}><EyeOff size={12}/>{tx('다시 보지 않기','Don’t show again','Ayaw na ipakita utro')}</button></div>
   </div>)}
  </div>;
