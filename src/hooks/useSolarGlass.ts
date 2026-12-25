@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 type SolarLocation={lat:number;lon:number;name:string};
-const DEFAULT_LOCATION:SolarLocation={lat:11.244,lon:-125.003,name:'Tacloban, Philippines'};
+const DEFAULT_LOCATION:SolarLocation={lat:11.244,lon:125.003,name:'Tacloban, Philippines'};
 const getLocation=():SolarLocation=>{try{const value=JSON.parse(localStorage.getItem('tm-solar-location')||'null');if(value&&Number.isFinite(value.lat)&&Number.isFinite(value.lon)&&value.lat>=-90&&value.lat<=90&&value.lon>=-180&&value.lon<=180)return value}catch{}return DEFAULT_LOCATION};
 
 // NOAA-style solar position approximation. Azimuth is clockwise from true north.
