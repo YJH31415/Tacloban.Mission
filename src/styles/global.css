@@ -653,3 +653,19 @@ html[data-display-mode="dark"] .weather-toolbar button,html[data-display-mode="d
 .weather-landscape.is-storm .weather-base-art{filter:brightness(.72) saturate(.78) contrast(1.05)}
 .weather-landscape-info,.weather-solar-info{z-index:8}
 @media(prefers-reduced-motion:reduce){.weather-wind-sheen,.weather-fog-bank{animation:none}}
+
+.weather-alert-panel{border-left:3px solid #d58c32}
+.weather-alert-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+.weather-alert-heading>div{display:grid;gap:5px}.weather-alert-heading small{font-size:11px;color:#77857a}
+.weather-alert-heading>a,.weather-official-links a{font-size:12px;color:var(--primary);font-weight:750;text-decoration:none;white-space:nowrap}
+.weather-alert-item{padding:14px 0;border-top:1px solid #e7e9df;display:grid;gap:7px}
+.weather-alert-item>div{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.weather-alert-item>div b{font-size:14px}.weather-alert-item>div span,.weather-alert-item>small{font-size:11px;color:#788579}
+.weather-alert-item p{font-size:12px;line-height:1.6;margin:0;color:var(--primary);white-space:pre-line}
+.weather-alert-empty{padding:13px;border-radius:12px;background:#f2f4ed;color:#667366;font-size:12px;line-height:1.6}
+.weather-official-links{display:flex;gap:16px;flex-wrap:wrap;padding-top:10px}
+html[data-display-mode="dark"] .weather-alert-item{border-color:#405546}
+html[data-display-mode="dark"] .weather-alert-heading small,html[data-display-mode="dark"] .weather-alert-item>div span,html[data-display-mode="dark"] .weather-alert-item>small{color:#b5c3b8}
+html[data-display-mode="dark"] .weather-alert-item p,html[data-display-mode="dark"] .weather-alert-heading>a,html[data-display-mode="dark"] .weather-official-links a{color:#d9e8dc}
+html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2d0c5}
+@media(max-width:600px){.weather-alert-heading{flex-direction:column}.weather-alert-item>div{flex-direction:column;gap:4px}}
