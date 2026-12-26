@@ -1,4 +1,4 @@
-export type ScheduleItem={id:string;day:number;date:string;startTime:string;endTime:string;time?:string;title:string;location:string;description:string};
+export type ScheduleItem={id:string;day:number;date:string;startTime:string;endTime:string;time?:string;title:string;location:string;description:string;placeLatitude?:number;placeLongitude?:number;placeAddress?:string;googleMapsUrl?:string};
 export type ContentBlock={id:string;category:string;title:string;body:string;image:string;order:number};
 export type PackingItem={id:string;name:string;category:string};
 export type LanguageWord={id:string;language:'en'|'waray';word:string;meaning:string;partOfSpeech:string;pronunciation:string;example:string;category:string};
