@@ -82,7 +82,7 @@ void main(){
    float nearFade=smoothstep(.255,.08,p.y);
    col=earth;alpha=nearFade*.22;
  }
- outColor=vec4(col*alpha,alpha);
+ outColor=vec4(col,alpha);
 }
 `;
 
