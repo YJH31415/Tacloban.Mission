@@ -564,3 +564,11 @@ html[data-display-mode="dark"] .notice-setting-row small{color:#b2c0b4}
 
 /* Schedule detail and map location */
 .timeline-row-button{width:100%;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer;align-items:center}.timeline-row-button:hover{background:#f3f7f0;border-radius:13px}.timeline-row-content{min-width:0;display:block}.timeline-row-content>b{font-weight:700}.timeline-row-chevron{margin-left:auto;flex:none;color:var(--secondary)}.schedule-detail{padding:clamp(20px,4vw,32px)}.schedule-detail h2{font-size:clamp(25px,4vw,34px);margin:18px 0}.schedule-detail-day{display:inline-block;margin-top:22px;color:var(--secondary);font-size:11px;font-weight:800;letter-spacing:1.5px}.schedule-detail-meta{display:flex;align-items:center;gap:10px;padding:10px 0;color:#526456;font-size:14px}.schedule-detail-meta svg{color:var(--secondary);flex:none}.schedule-detail-description{white-space:pre-wrap;line-height:1.85;margin:18px 0}.schedule-place-editor{border:1px solid #e2e9df;border-radius:16px;padding:16px;margin:16px 0}.schedule-place-editor h3{margin:0 0 6px}.schedule-google-link{display:inline-flex;margin:0 0 15px;color:var(--primary);font-weight:700;font-size:13px;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px}.dark .timeline-row-button:hover{background:#263d2d}.dark .schedule-place-editor{border-color:#405344}.dark .schedule-detail-meta{color:#d4e0d4}
+
+.schedule-export-row{display:flex;justify-content:flex-end;margin:0 0 14px}
+.schedule-export-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 16px;border:1px solid #cbdccb;border-radius:12px;background:rgba(255,255,255,.76);color:#31583b;font-size:13px;font-weight:750;box-shadow:0 5px 16px rgba(31,66,39,.07)}
+.schedule-export-button:hover{background:#f0f6ee;border-color:#9eb99f}
+.schedule-export-button>span{font-size:18px;line-height:1}
+html[data-display-mode="dark"] .schedule-export-button{background:#223328;border-color:#405546;color:#e0eadf}
+html[data-display-mode="dark"] .schedule-export-button:hover{background:#2a4030}
+@media(max-width:520px){.schedule-export-row{justify-content:stretch}.schedule-export-button{width:100%}}
