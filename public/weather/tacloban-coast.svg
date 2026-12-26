@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 680" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#5ab8c4"/><stop offset=".35" stop-color="#238da6"/><stop offset=".72" stop-color="#146a88"/><stop offset="1" stop-color="#0c536f"/></linearGradient>
+ <linearGradient id="shore" x2="0" y2="1"><stop stop-color="#b8aa78"/><stop offset=".18" stop-color="#7b8956"/><stop offset=".48" stop-color="#456c43"/><stop offset="1" stop-color="#183f34"/></linearGradient>
+ <linearGradient id="island" x2="0" y2="1"><stop stop-color="#6c9b87"/><stop offset="1" stop-color="#315f59"/></linearGradient>
+ <linearGradient id="foam"><stop stop-color="#e5f5e5" stop-opacity="0"/><stop offset=".5" stop-color="#e5f5e5" stop-opacity=".6"/><stop offset="1" stop-color="#e5f5e5" stop-opacity="0"/></linearGradient>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="18"/><feColorMatrix values="0 0 0 0 0.35 0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 .16 0"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+ <pattern id="grass" width="72" height="58" patternUnits="userSpaceOnUse"><path d="M8 58q-8-22 1-39M12 58q10-25 18-33M35 58q-2-17 7-28M48 58q12-23 18-30M27 58q-9-13-7-25" fill="none" stroke="#b1b978" stroke-width="2" opacity=".48"/></pattern>
+ <pattern id="sand" width="46" height="30" patternUnits="userSpaceOnUse"><circle cx="5" cy="7" r="1.2" fill="#e7d5a0" opacity=".7"/><circle cx="27" cy="19" r=".9" fill="#4c5d42" opacity=".5"/><path d="M15 26l5-2" stroke="#e9d6a0" opacity=".4"/></pattern>
+</defs>
+<!-- distant island silhouettes -->
+<path d="M0 260Q100 235 190 244T390 230Q480 205 560 229T740 230Q850 203 960 230T1160 218Q1300 198 1400 228T1600 218V390H0Z" fill="#83b7b0" opacity=".34"/>
+<path d="M0 286Q120 264 240 276Q360 252 460 273Q580 247 690 275Q790 252 900 273Q1040 248 1160 274Q1280 251 1400 270Q1510 260 1600 276V390H0Z" fill="#588f87" opacity=".52"/>
+<path d="M0 320Q160 286 270 311Q370 292 500 319Q620 288 740 315Q870 286 1010 314Q1160 285 1280 313Q1430 290 1600 316V420H0Z" fill="url(#island)" opacity=".78"/>
+<g opacity=".42" fill="#d0d7aa"><path d="M70 308l45-8 22 8-36 4zM350 302l38-9 29 7-28 6zM760 306l53-12 37 10-45 6zM1200 300l40-8 30 8-39 5z"/></g>
+<!-- ocean body -->
+<path d="M0 330Q180 318 350 331T700 328T1050 330T1400 326T1600 331V680H0Z" fill="url(#sea)"/>
+<path d="M0 365Q200 350 400 365T800 361T1200 365T1600 358" fill="none" stroke="#c4ece0" stroke-width="3" opacity=".2"/>
+<g fill="none" stroke-linecap="round">
+ <path d="M-30 388q120-15 240 0t240 0t240 0t240 0t240 0t240 0t240 0" stroke="#b8e9df" stroke-width="3" opacity=".27"/>
+ <path d="M30 425q90-12 180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0" stroke="#d7f1dc" stroke-width="2" opacity=".22"/>
+ <path d="M-20 472q130-13 260 0t260 0t260 0t260 0t260 0t260 0" stroke="#9ddbd2" stroke-width="4" opacity=".23"/>
+ <path d="M70 520q85-8 170 0t170 0t170 0t170 0t170 0t170 0t170 0t170 0" stroke="#c9eee1" stroke-width="2" opacity=".2"/>
+ <path d="M-20 570q140-10 280 0t280 0t280 0t280 0t280 0t280 0" stroke="#b6e8dc" stroke-width="3" opacity=".2"/>
+</g>
+<g fill="#e7f6dc" opacity=".45"><ellipse cx="240" cy="383" rx="45" ry="2"/><ellipse cx="720" cy="411" rx="62" ry="2"/><ellipse cx="1190" cy="390" rx="38" ry="2"/><ellipse cx="1380" cy="465" rx="54" ry="2"/><ellipse cx="480" cy="500" rx="34" ry="2"/></g>
+<!-- shoreline shoals and surf -->
+<path d="M0 500Q180 472 350 500Q540 532 720 504Q920 474 1100 502Q1330 532 1600 482V680H0Z" fill="#9a9b6b" opacity=".32"/>
+<path d="M0 540Q190 506 370 536Q550 560 730 532Q920 500 1100 535Q1330 562 1600 516" fill="none" stroke="#e8e0b4" stroke-width="12" opacity=".36" filter="url(#soft)"/>
+<path d="M0 530Q190 500 370 530Q550 554 730 526Q920 494 1100 529Q1330 556 1600 510" fill="none" stroke="#eff4d8" stroke-width="4" opacity=".62"/>
+<!-- foreground coast -->
+<path d="M0 560Q160 520 310 550Q470 586 620 555Q800 520 960 552Q1140 582 1290 548Q1450 520 1600 548V680H0Z" fill="url(#shore)"/>
+<path d="M0 560Q160 520 310 550Q470 586 620 555Q800 520 960 552Q1140 582 1290 548Q1450 520 1600 548V680H0Z" fill="url(#grass)" opacity=".85"/>
+<path d="M0 586Q190 550 360 580T720 580T1080 577T1440 565L1600 570V680H0Z" fill="#244d38" opacity=".48"/>
+<!-- stones -->
+<g>
+ <path d="M170 552q14-20 35-11l25 15-8 13-44 0z" fill="#887f60"/><path d="M175 553q16-15 31-8" stroke="#d2c69a" stroke-width="3" fill="none" opacity=".7"/>
+ <path d="M430 574q20-23 43-8l20 16-14 12-45-5z" fill="#777b5a"/><path d="M440 572q15-14 31-6" stroke="#c4b98a" stroke-width="3" fill="none" opacity=".6"/>
+ <path d="M1060 552q18-24 42-8l18 18-10 12-46-5z" fill="#7f8060"/><path d="M1069 552q15-15 30-6" stroke="#d4c69a" stroke-width="3" fill="none" opacity=".7"/>
+ <path d="M1390 568q18-21 39-7l20 15-10 12-47-4z" fill="#6e7958"/>
+</g>
+<!-- grass blades detailed -->
+<g fill="none" stroke-linecap="round">
+ <g stroke="#b4bd79" stroke-width="3"><path d="M70 680q-5-70 20-125M85 680q17-65 4-99M115 680q-1-78 35-117M150 680q14-58 9-83M260 680q-18-67-5-111M285 680q8-70 35-108M320 680q-1-62 20-87M560 680q-16-70-4-113M590 680q18-67 35-91M630 680q-4-72 18-105M920 680q-16-74 0-119M950 680q18-64 34-90M990 680q-4-69 25-102M1200 680q-20-69-7-111M1230 680q14-70 35-101M1270 680q-5-59 19-85M1480 680q-14-68 9-109M1510 680q17-70 35-96"/></g>
+ <g stroke="#d4cf8c" stroke-width="1.8" opacity=".8"><path d="M45 680q4-43-9-71M190 680q-5-47 16-81M350 680q-14-47-2-76M510 680q12-43 30-65M740 680q-12-54 8-82M820 680q8-51 28-71M1100 680q-5-45 16-74M1350 680q-12-46 4-78M1570 680q-4-47 14-73"/></g>
+</g>
+<!-- tiny coastal flowers -->
+<g fill="#f1d58e" opacity=".9"><circle cx="125" cy="610" r="3"/><circle cx="132" cy="616" r="2"/><circle cx="303" cy="594" r="3"/><circle cx="575" cy="618" r="2.5"/><circle cx="975" cy="603" r="3"/><circle cx="1260" cy="607" r="2.5"/><circle cx="1450" cy="594" r="3"/></g>
+<rect width="1600" height="680" filter="url(#grain)" opacity=".32"/>
+</svg>
