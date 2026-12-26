@@ -12,8 +12,8 @@ function mix(a:number[],b:number[],t:number){return a.map((v,i)=>Math.round(v+(b
 function skyForAltitude(alt:number){const stops:[number,number[]][]=[[-18,[12,19,42]],[-12,[29,39,72]],[-6,[91,75,105]],[-1,[210,119,105]],[4,[246,174,128]],[15,[126,190,222]],[40,[75,157,211]],[90,[34,105,177]]];let i=0;while(i<stops.length-2&&alt>stops[i+1][0])i++;const [a,ca]=stops[i],[b,cb]=stops[i+1];const c=mix(ca,cb,(alt-a)/(b-a));return `linear-gradient(180deg,rgb(${c.join(',')}) 0%,rgb(${mix(c,[202,220,218],.32).join(',')}) 100%)`}
 function solarPosition(loc:Loc,date=new Date()){const rad=Math.PI/180,j=date.getTime()/86400000+2440587.5,t=(j-2451545)/36525,L=((280.46646+t*36000.77)%360)*rad,M=(357.52911+t*35999.05)*rad,C=(1.914602-.004817*t-.000014*t*t)*Math.sin(M)+(.019993-.000101*t)*Math.sin(2*M)+.000289*Math.sin(3*M),lambda=L+C*rad,eps=(23.439291-.0130042*t)*rad,dec=Math.asin(Math.sin(eps)*Math.sin(lambda)),ra=Math.atan2(Math.cos(eps)*Math.sin(lambda),Math.cos(lambda)),gmst=((280.46061837+360.98564736629*(j-2451545)+.000387933*t*t-t*t*t/38710000)%360+360)%360,lst=(gmst+loc.lon+360)%360,ha=((lst*rad-ra+Math.PI*3)%(Math.PI*2))-Math.PI,lat=loc.lat*rad,alt=Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha))/rad,az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat))/rad+180+360)%360;return{alt,az}}
 function MoonCanvas({state,solarEclipse,size,style}:{state:MoonState;solarEclipse:boolean;size:number;style:React.CSSProperties}){
- const ref=useRef<HTMLCanvasElement>(null),texture=useRef<HTMLImageElement|null>(null);
- useEffect(()=>{const img=new Image();img.crossOrigin='anonymous';img.src='https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg';texture.current=img;return()=>{img.onload=null}},[]);
+ const ref=useRef<HTMLCanvasElement>(null),texture=useRef<HTMLImageElement|null>(null);const [textureReady,setTextureReady]=useState(false);
+ useEffect(()=>{const img=new Image();img.onload=()=>setTextureReady(true);img.onerror=()=>setTextureReady(false);img.src='https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg';texture.current=img;return()=>{img.onload=null;img.onerror=null}},[]);
  useEffect(()=>{
   const canvas=ref.current,ctx=canvas?.getContext('2d');if(!canvas||!ctx)return;
   const S=160,c=S/2,r=72;ctx.clearRect(0,0,S,S);ctx.save();ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.clip();
@@ -36,7 +36,7 @@ function MoonCanvas({state,solarEclipse,size,style}:{state:MoonState;solarEclips
    }
   }
   ctx.restore();
- },[state.phaseAngle,state.waxing,state.lunarEclipse,state.lunarEclipseMagnitude,state.lunarShadowOffset,solarEclipse]);
+ },[state.phaseAngle,state.waxing,state.lunarEclipse,state.lunarEclipseMagnitude,state.lunarShadowOffset,solarEclipse,textureReady]);
  return <canvas ref={ref} width={160} height={160} className={`weather-moon ${solarEclipse?'is-solar-eclipse':''}`} style={{...style,width:size,height:size}} aria-label={solarEclipse?'일식 중인 달':`달: ${state.phaseName}`}/>;
 }
 function Landscape({data,loc}:{data:Data|null;loc:Loc}){
