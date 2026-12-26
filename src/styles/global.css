@@ -705,3 +705,15 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
 .weather-solar-info{z-index:8;bottom:14px}
 @media(max-width:700px){.weather-page>.weather-landscape{height:340px;margin-top:6px;margin-bottom:14px;border-radius:0}.weather-landscape-info strong{font-size:48px}.weather-solar-info{font-size:9px;right:12px;bottom:10px}}
 @media(prefers-reduced-motion:reduce){.weather-cloud-layer,.weather-water-motion,.weather-wind-sheen,.weather-fog-bank{animation:none}}
+
+/* WebGL2 procedural weather renderer */
+.weather-landscape{position:relative;overflow:hidden;background:#397f9a}
+.weather-sky{z-index:0}
+.weather-base-art{z-index:2}
+.weather-cloud-layer,.weather-ocean-glint,.weather-water-motion,.weather-wind-sheen{display:none!important}
+.weather-sun{z-index:4;left:var(--sun-x,50%);top:var(--sun-y,30%);opacity:var(--sun-opacity,0);pointer-events:none}
+.weather-sun-glow{position:absolute;z-index:1;left:var(--sun-x,50%);top:var(--sun-y,30%);width:clamp(110px,24vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,241,186,.24),rgba(255,224,155,.10) 34%,transparent 72%);opacity:var(--sun-opacity,0);pointer-events:none;transition:opacity 1.5s ease}
+.weather-shader-canvas{position:absolute;z-index:3;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.weather-particles{z-index:5}
+.weather-landscape-info,.weather-solar-info{z-index:7}
+@media(prefers-reduced-motion:reduce){.weather-shader-canvas{display:none}}
