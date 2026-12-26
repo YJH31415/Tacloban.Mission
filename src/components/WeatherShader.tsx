@@ -1,6 +1,6 @@
 import {useEffect,useRef} from 'react';
 
-type Props={sunX:number;sunY:number;sunVisible:boolean;cloud:number;wind:number;windX:number;windY:number;layer:'clouds'|'surface';wave:number;wavePeriod:number;rain:boolean;storm:boolean;daylight:number;twilight:number;};
+type Props={sunX:number;sunY:number;sunVisible:boolean;cloud:number;wind:number;windX:number;windY:number;layer:'clouds'|'surface';wave:number;wavePeriod:number;rain:boolean;storm:boolean;daylight:number;twilight:number;moonX:number;moonY:number;moonVisible:boolean;moonIllumination:number;};
 
 const vertex=`#version 300 es
 in vec2 position;
@@ -26,7 +26,7 @@ uniform float wavePeriod;
 uniform float rain;
 uniform float storm;
 uniform float daylight;
-uniform float twilight;
+uniform float twilight;\nuniform vec2 moonPos;\nuniform float moonVisible;\nuniform float moonIllumination;
 
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -79,11 +79,11 @@ void main(){
    float glitter=pow(max(0.,dot(normal,sunDir)),mix(55.,12.,waveHeight))*hash(floor(q*vec2(210.,420.)+t*2.));
    float ripple=fbm(q*vec2(72.,145.)+vec2(t*.35,-t*.2));
    float shadow=cloudDensityAt(vec2(p.x+(sunPos.x-.5)*(.72-p.y)*.75,.68+(sunPos.y-.5)*.10),t);
-   float shadowStrength=shadow*sunVisible*(.30+daylight*.22);
+   float shadowStrength=shadow*sunVisible*(.30+daylight*.22);\n   float moonCloud=cloudDensityAt(vec2(moonPos.x,.68),t);\n   float moonLight=moonVisible*moonIllumination*(1.-cloudCover*.72)*(1.-moonCloud*.75)*(1.-daylight*.88);
    vec3 waterCol=deep+vec3(.015,.09,.08)*(ripple-.45)+vec3(.08,.14,.12)*foam;
    waterCol*=1.-shadowStrength;
    vec3 reflectionTint=mix(vec3(.72,.82,1.),vec3(1.,.34,.16),twilight);
-   waterCol+=reflectionTint*(spec*.8+glitter*.42)*sunVisible;
+   waterCol+=reflectionTint*(spec*.8+glitter*.42)*sunVisible;\n   float reflectionDepth=smoothstep(.505,.465,p.y)*smoothstep(.255,.315,p.y);\n   float reflectionWidth=.005+depth*.055+waveHeight*.014;\n   float reflectionShift=sin(q.y*18.+t*1.1)*(.002+waveHeight*.009)+sin(q.y*41.-t*.7)*.002;\n   float moonPath=exp(-pow((p.x-moonPos.x-reflectionShift)/reflectionWidth,2.))*reflectionDepth;\n   float moonSpark=step(.72,hash(floor(q*vec2(170.,360.)+t*1.7)))*(.25+.75*waveHeight);\n   waterCol+=vec3(1.,.84,.59)*moonPath*moonLight*(.16+moonSpark*.48+spec*.16);
    waterCol=mix(waterCol,waterCol*vec3(.66,.73,.88),1.-daylight*.78);
    float a=.22+waveHeight*.22+foam*.08;
    col=mix(waterCol,col,alpha);alpha=max(alpha,a);
@@ -97,7 +97,7 @@ void main(){
    vec3 earth=mix(vec3(.025,.045,.065),vec3(.12,.20,.12),daylight);
    earth=mix(earth,mix(vec3(.30,.12,.075),vec3(.48,.29,.15),macro),daylight);
    earth=mix(earth,vec3(.34,.16,.12),twilight*.48);
-   earth+=vec3(.08,.09,.045)*(grain-.5)+vec3(.04,.07,.025)*(blades-.5);
+   earth+=vec3(.08,.09,.045)*(grain-.5)+vec3(.04,.07,.025)*(blades-.5);\n   float moonGround=moonVisible*moonIllumination*(1.-daylight*.92)*(1.-cloudCover*.68);\n   earth+=vec3(.035,.029,.014)*moonGround;
    float shadow=cloudDensityAt(vec2(p.x+(sunPos.x-.5)*(.78-p.y)*.62,.68+(sunPos.y-.5)*.10),t);
    float shadowStrength=shadow*sunVisible*(.34+daylight*.24);
    earth*=1.-shadowStrength;
@@ -108,10 +108,10 @@ void main(){
 }
 `;
 
-export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight}:Props){
+export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight,moonX,moonY,moonVisible,moonIllumination}:Props){
  const ref=useRef<HTMLCanvasElement>(null);
- const latest=useRef({sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight});
- useEffect(()=>{latest.current={sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight};},[sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight]);
+ const latest=useRef({sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight,moonX,moonY,moonVisible,moonIllumination});
+ useEffect(()=>{latest.current={sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight,moonX,moonY,moonVisible,moonIllumination};},[sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight]);
  useEffect(()=>{
   const canvas=ref.current;if(!canvas)return;
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
@@ -123,12 +123,12 @@ export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,win
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.useProgram(program);const pos=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
   const u=(n:string)=>gl.getUniformLocation(program,n);
-  const uniforms={resolution:u('resolution'),time:u('time'),sunPos:u('sunPos'),sunVisible:u('sunVisible'),cloudCover:u('cloudCover'),windSpeed:u('windSpeed'),windX:u('windX'),windY:u('windY'),layerMode:u('layerMode'),waveHeight:u('waveHeight'),wavePeriod:u('wavePeriod'),rain:u('rain'),storm:u('storm'),daylight:u('daylight'),twilight:u('twilight')};
+  const uniforms={resolution:u('resolution'),time:u('time'),sunPos:u('sunPos'),sunVisible:u('sunVisible'),cloudCover:u('cloudCover'),windSpeed:u('windSpeed'),windX:u('windX'),windY:u('windY'),layerMode:u('layerMode'),waveHeight:u('waveHeight'),wavePeriod:u('wavePeriod'),rain:u('rain'),storm:u('storm'),daylight:u('daylight'),twilight:u('twilight'),moonPos:u('moonPos'),moonVisible:u('moonVisible'),moonIllumination:u('moonIllumination')};
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   let raf=0,start=performance.now(),width=0,height=0,visible=true;
   const resize=()=>{const r=canvas.getBoundingClientRect(),dpr=Math.min(1.25,window.devicePixelRatio||1);width=Math.max(1,Math.floor(r.width*dpr));height=Math.max(1,Math.floor(r.height*dpr));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);}};
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
-  const draw=(now:number)=>{if(!visible){raf=requestAnimationFrame(draw);return;}const v=latest.current;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(uniforms.resolution,width,height);gl.uniform1f(uniforms.time,(now-start)/1000);gl.uniform2f(uniforms.sunPos,v.sunX/100,1-v.sunY/100);gl.uniform1f(uniforms.sunVisible,v.sunVisible?1:0);gl.uniform1f(uniforms.cloudCover,v.cloud/100);gl.uniform1f(uniforms.windSpeed,v.wind);gl.uniform1f(uniforms.windX,v.windX);gl.uniform1f(uniforms.windY,v.windY);gl.uniform1f(uniforms.layerMode,v.layer==='clouds'?0:1);gl.uniform1f(uniforms.waveHeight,Math.min(1,v.wave/3));gl.uniform1f(uniforms.wavePeriod,v.wavePeriod);gl.uniform1f(uniforms.rain,v.rain?1:0);gl.uniform1f(uniforms.storm,v.storm?1:0);gl.uniform1f(uniforms.daylight,v.daylight);gl.uniform1f(uniforms.twilight,v.twilight);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);raf=requestAnimationFrame(draw);};
+  const draw=(now:number)=>{if(!visible){raf=requestAnimationFrame(draw);return;}const v=latest.current;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(uniforms.resolution,width,height);gl.uniform1f(uniforms.time,(now-start)/1000);gl.uniform2f(uniforms.sunPos,v.sunX/100,1-v.sunY/100);gl.uniform1f(uniforms.sunVisible,v.sunVisible?1:0);gl.uniform1f(uniforms.cloudCover,v.cloud/100);gl.uniform1f(uniforms.windSpeed,v.wind);gl.uniform1f(uniforms.windX,v.windX);gl.uniform1f(uniforms.windY,v.windY);gl.uniform1f(uniforms.layerMode,v.layer==='clouds'?0:1);gl.uniform1f(uniforms.waveHeight,Math.min(1,v.wave/3));gl.uniform1f(uniforms.wavePeriod,v.wavePeriod);gl.uniform1f(uniforms.rain,v.rain?1:0);gl.uniform1f(uniforms.storm,v.storm?1:0);gl.uniform1f(uniforms.daylight,v.daylight);gl.uniform1f(uniforms.twilight,v.twilight);gl.uniform2f(uniforms.moonPos,v.moonX/100,1-v.moonY/100);gl.uniform1f(uniforms.moonVisible,v.moonVisible?1:0);gl.uniform1f(uniforms.moonIllumination,v.moonIllumination);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);raf=requestAnimationFrame(draw);};
   const io=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??true;});io.observe(canvas);
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(draw);else{visible=true;draw(start);}
   return()=>{cancelAnimationFrame(raf);observer.disconnect();io.disconnect();gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);};
