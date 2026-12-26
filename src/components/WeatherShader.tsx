@@ -97,7 +97,7 @@ void main(){
 }
 `;
 
-export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,wave,wavePeriod,rain,storm,daylight,twilight}:Props){
+export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight}:Props){
  const ref=useRef<HTMLCanvasElement>(null);
  const latest=useRef({sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight});
  useEffect(()=>{latest.current={sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight};},[sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight]);
@@ -112,15 +112,15 @@ export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,wav
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.useProgram(program);const pos=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
   const u=(n:string)=>gl.getUniformLocation(program,n);
-  const uniforms={resolution:u('resolution'),time:u('time'),sunPos:u('sunPos'),sunVisible:u('sunVisible'),cloudCover:u('cloudCover'),windSpeed:u('windSpeed'),windX:u('windX'),waveHeight:u('waveHeight'),wavePeriod:u('wavePeriod'),rain:u('rain'),storm:u('storm'),daylight:u('daylight'),twilight:u('twilight')};
+  const uniforms={resolution:u('resolution'),time:u('time'),sunPos:u('sunPos'),sunVisible:u('sunVisible'),cloudCover:u('cloudCover'),windSpeed:u('windSpeed'),windX:u('windX'),windY:u('windY'),layerMode:u('layerMode'),waveHeight:u('waveHeight'),wavePeriod:u('wavePeriod'),rain:u('rain'),storm:u('storm'),daylight:u('daylight'),twilight:u('twilight')};
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   let raf=0,start=performance.now(),width=0,height=0,visible=true;
   const resize=()=>{const r=canvas.getBoundingClientRect(),dpr=Math.min(1.25,window.devicePixelRatio||1);width=Math.max(1,Math.floor(r.width*dpr));height=Math.max(1,Math.floor(r.height*dpr));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);}};
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
-  const draw=(now:number)=>{if(!visible){raf=requestAnimationFrame(draw);return;}const v=latest.current;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(uniforms.resolution,width,height);gl.uniform1f(uniforms.time,(now-start)/1000);gl.uniform2f(uniforms.sunPos,v.sunX/100,1-v.sunY/100);gl.uniform1f(uniforms.sunVisible,v.sunVisible?1:0);gl.uniform1f(uniforms.cloudCover,v.cloud/100);gl.uniform1f(uniforms.windSpeed,v.wind);gl.uniform1f(uniforms.windX,v.windX);gl.uniform1f(uniforms.waveHeight,Math.min(1,v.wave/3));gl.uniform1f(uniforms.wavePeriod,v.wavePeriod);gl.uniform1f(uniforms.rain,v.rain?1:0);gl.uniform1f(uniforms.storm,v.storm?1:0);gl.uniform1f(uniforms.daylight,v.daylight);gl.uniform1f(uniforms.twilight,v.twilight);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);raf=requestAnimationFrame(draw);};
+  const draw=(now:number)=>{if(!visible){raf=requestAnimationFrame(draw);return;}const v=latest.current;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(uniforms.resolution,width,height);gl.uniform1f(uniforms.time,(now-start)/1000);gl.uniform2f(uniforms.sunPos,v.sunX/100,1-v.sunY/100);gl.uniform1f(uniforms.sunVisible,v.sunVisible?1:0);gl.uniform1f(uniforms.cloudCover,v.cloud/100);gl.uniform1f(uniforms.windSpeed,v.wind);gl.uniform1f(uniforms.windX,v.windX);gl.uniform1f(uniforms.windY,v.windY);gl.uniform1f(uniforms.layerMode,v.layer==='clouds'?0:1);gl.uniform1f(uniforms.waveHeight,Math.min(1,v.wave/3));gl.uniform1f(uniforms.wavePeriod,v.wavePeriod);gl.uniform1f(uniforms.rain,v.rain?1:0);gl.uniform1f(uniforms.storm,v.storm?1:0);gl.uniform1f(uniforms.daylight,v.daylight);gl.uniform1f(uniforms.twilight,v.twilight);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);raf=requestAnimationFrame(draw);};
   const io=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??true;});io.observe(canvas);
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(draw);else{visible=true;draw(start);}
   return()=>{cancelAnimationFrame(raf);observer.disconnect();io.disconnect();gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);};
  },[]);
- return <canvas ref={ref} className="weather-shader-canvas" aria-hidden="true"/>;
+ return <canvas ref={ref} className={`weather-shader-canvas ${layer === "clouds" ? "weather-cloud-pass" : "weather-surface-pass"}`} aria-hidden="true"/>;
 }
