@@ -599,7 +599,7 @@ html[data-display-mode="dark"] .pdf-save-dialog>label input{background:#142119;b
 .schedule-map-canvas{width:100%;height:280px;min-height:220px;overflow:hidden;border:1px solid var(--line,rgba(80,110,85,.25));border-radius:15px;background:#e8eee8}
 .schedule-map-coordinates{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted,#718075);text-align:right}
 
-.weather-fog,.weather-haze{position:absolute;z-index:-1;inset:0;pointer-events:none}
+.weather-fog,.weather-haze{position:absolute;z-index:0;inset:0;pointer-events:none}
 .weather-fog{background:linear-gradient(180deg,#e5edf0aa 0%,#d9e4e6b8 48%,#e7eeee9c 100%);backdrop-filter:blur(2px);opacity:.78}
 .weather-haze{background:linear-gradient(180deg,#d8c89b55 0%,#cbbd9655 60%,#d5c7a144 100%);backdrop-filter:saturate(.72) contrast(.82);opacity:.82}
 
@@ -607,10 +607,10 @@ html[data-display-mode="dark"] .pdf-save-dialog>label input{background:#142119;b
 .weather-dashboard{display:grid;gap:14px;min-width:0}
 .weather-scenery{--sky-rgb:75,160,220;--sun-x:70%;--sun-y:25%;--cloud-opacity:.2;--rain-opacity:.2;position:relative;isolation:isolate;overflow:hidden;min-height:390px;border-radius:26px;color:#fff;background:#4d9ed7;box-shadow:0 18px 48px #142b3d24}
 .weather-sky-wash{position:absolute;inset:0;z-index:-4;background:linear-gradient(180deg,rgba(var(--sky-rgb),1) 0%,rgba(var(--sky-rgb),.82) 56%,#b7d5dc 100%);transition:background 1.8s ease}
-.weather-landscape{position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,transparent 44%,#1a554b22 62%,#183f3440 100%),url('https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=2200&q=85') center 58%/cover no-repeat;mask-image:linear-gradient(to bottom,transparent 0%,#000 23%);opacity:.96}
-.weather-sun{position:absolute;z-index:-3;left:var(--sun-x);top:var(--sun-y);width:clamp(45px,8vw,92px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff9d9 10%,#fff4b888 25%,#fff4b800 72%);filter:blur(1px);box-shadow:0 0 36px 12px #fff5b944;opacity:var(--sun-visible,1);transition:left 1.8s ease,top 1.8s ease,opacity 1.8s ease}
-.weather-clouds{position:absolute;z-index:-2;inset:0;opacity:var(--cloud-opacity);background:radial-gradient(ellipse at 20% 28%,#fff 0 8%,transparent 27%),radial-gradient(ellipse at 43% 19%,#fff 0 7%,transparent 25%),radial-gradient(ellipse at 72% 32%,#fff 0 10%,transparent 30%),linear-gradient(180deg,#64748766,transparent 64%);filter:blur(13px);animation:weather-cloud-drift 65s linear infinite}
-.weather-rain,.weather-snow{position:absolute;z-index:0;inset:0;pointer-events:none}
+.weather-landscape{position:absolute;z-index:-3;inset:0;background:linear-gradient(180deg,transparent 44%,#1a554b22 62%,#183f3440 100%),url('https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=2200&q=85') center 58%/cover no-repeat;mask-image:linear-gradient(to bottom,transparent 0%,#000 23%);opacity:.96}
+.weather-sun{position:absolute;z-index:-2;left:var(--sun-x);top:var(--sun-y);width:clamp(45px,8vw,92px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff9d9 10%,#fff4b888 25%,#fff4b800 72%);filter:blur(1px);box-shadow:0 0 36px 12px #fff5b944;opacity:var(--sun-visible,1);transition:left 1.8s ease,top 1.8s ease,opacity 1.8s ease}
+.weather-clouds{position:absolute;z-index:-1;inset:0;opacity:var(--cloud-opacity);background:radial-gradient(ellipse at 20% 28%,#fff 0 8%,transparent 27%),radial-gradient(ellipse at 43% 19%,#fff 0 7%,transparent 25%),radial-gradient(ellipse at 72% 32%,#fff 0 10%,transparent 30%),linear-gradient(180deg,#64748766,transparent 64%);filter:blur(13px);animation:weather-cloud-drift 65s linear infinite}
+.weather-rain,.weather-snow{position:absolute;z-index:1;inset:0;pointer-events:none}
 .weather-rain{opacity:max(.18,var(--rain-opacity));background-image:repeating-linear-gradient(105deg,transparent 0 18px,#ffffff9c 19px 20px,transparent 21px 39px);background-size:42px 115px;animation:weather-rain-fall .62s linear infinite}
 .weather-snow{opacity:.72;background-image:radial-gradient(circle,#fff 1.5px,transparent 2.4px),radial-gradient(circle,#ffffffd9 2px,transparent 3px);background-size:42px 52px,76px 82px;background-position:0 0,28px 19px;animation:weather-snow-fall 8s linear infinite}
 .weather-fog,.weather-haze{position:absolute;z-index:-1;inset:0;pointer-events:none}
