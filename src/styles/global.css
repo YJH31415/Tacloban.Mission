@@ -613,3 +613,6 @@ function content(value) {
       emitBlock(block);
     }
   }
+.weather-fog,.weather-haze{position:absolute;z-index:-1;inset:0;pointer-events:none}
+.weather-fog{background:linear-gradient(180deg,#e5edf0aa 0%,#d9e4e6b8 48%,#e7eeee9c 100%);backdrop-filter:blur(2px);opacity:.78}
+.weather-haze{background:linear-gradient(180deg,#d8c89b55 0%,#cbbd9655 60%,#d5c7a144 100%);backdrop-filter:saturate(.72) contrast(.82);opacity:.82}
