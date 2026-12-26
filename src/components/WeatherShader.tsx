@@ -99,8 +99,8 @@ void main(){
 
 export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,wave,wavePeriod,rain,storm,daylight,twilight}:Props){
  const ref=useRef<HTMLCanvasElement>(null);
- const latest=useRef({sunX,sunY,sunVisible,cloud,wind,windX,wave,wavePeriod,rain,storm,daylight,twilight});
- useEffect(()=>{latest.current={sunX,sunY,sunVisible,cloud,wind,windX,wave,wavePeriod,rain,storm,daylight,twilight};},[sunX,sunY,sunVisible,cloud,wind,windX,wave,wavePeriod,rain,storm,daylight,twilight]);
+ const latest=useRef({sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight});
+ useEffect(()=>{latest.current={sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight};},[sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight]);
  useEffect(()=>{
   const canvas=ref.current;if(!canvas)return;
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
