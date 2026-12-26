@@ -1,0 +1,115 @@
+import {useEffect,useRef} from 'react';
+
+type Props={sunX:number;sunY:number;sunVisible:boolean;cloud:number;wind:number;windX:number;wave:number;wavePeriod:number;rain:boolean;storm:boolean;};
+
+const vertex=`#version 300 es
+in vec2 position;
+out vec2 uv;
+void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}
+`;
+
+const fragment=`#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 outColor;
+uniform vec2 resolution;
+uniform float time;
+uniform vec2 sunPos;
+uniform float sunVisible;
+uniform float cloudCover;
+uniform float windSpeed;
+uniform float windX;
+uniform float waveHeight;
+uniform float wavePeriod;
+uniform float rain;
+uniform float storm;
+
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,-1.2,1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
+float water(vec2 p,float t){float a=sin(p.x*20.+t*1.1+sin(p.y*13.-t*.7)*1.4);float b=sin(p.x*43.-p.y*19.-t*1.7);float c=sin(p.x*87.+p.y*54.+t*2.1);float n=fbm(p*vec2(22.,55.)+vec2(t*.18,-t*.1));return a*.42+b*.2+c*.08+(n-.5)*.8;}
+void main(){
+ vec2 p=uv;float aspect=resolution.x/max(1.,resolution.y);float t=time;
+ vec3 col=vec3(0.);float alpha=0.;
+ // Volumetric-looking cloud field: multi-scale density, warped edges and self-shadow.
+ if(p.y>.49){
+   vec2 cp=vec2(p.x*aspect*1.45,p.y*2.25);
+   vec2 drift=vec2(windX,0.18)*t*(.012+windSpeed*.00035);
+   float warp=fbm(cp*2.1+drift);
+   float broad=fbm(cp*3.2+drift+warp*.7);
+   float detail=fbm(cp*11.0+drift*2.4);
+   float coverage=mix(.78,.34,cloudCover);
+   float density=smoothstep(coverage-.16,coverage+.25,broad*.76+detail*.24);
+   density*=smoothstep(.49,.57,p.y)* (1.-smoothstep(.88,.98,p.y));
+   float underside=fbm(cp*5.0+drift+vec2(.0,.12));
+   float light=clamp(.38+ (sunPos.x-p.x)*.5 +(sunPos.y-p.y)*.22,0.,1.);
+   float silver=pow(max(0.,light),2.2)*.45;
+   vec3 cloudColor=mix(vec3(.28,.34,.40),vec3(.98,.99,1.),clamp(.48+silver+underside*.24-rain*.18-storm*.2,0.,1.));
+   float edge= smoothstep(.02,.34,density)*(1.-smoothstep(.86,1.,density)*.12);
+   col=cloudColor;alpha=edge*clamp(cloudCover*.92+.12,0.,.96);
+   // sunlit scattering around cloud edges
+   float halo=exp(-abs(broad-coverage)*18.)*sunVisible*.22;
+   col+=vec3(1.,.72,.43)*halo;
+ }
+ // Ocean surface overlays the original coastline illustration without changing shoreline geometry.
+ if(p.y>.255 && p.y<.505){
+   vec2 q=vec2(p.x*aspect,p.y*2.0);
+   float h=water(q,t*(.75+wavePeriod*.035));
+   float hx=water(q+vec2(.003,0.),t*(.75+wavePeriod*.035))-h;
+   float hy=water(q+vec2(0.,.003),t*(.75+wavePeriod*.035))-h;
+   vec3 normal=normalize(vec3(-hx*2.8,-hy*2.1,1.));
+   float depth=smoothstep(.255,.505,p.y);
+   vec3 deep=mix(vec3(.025,.24,.32),vec3(.07,.43,.48),depth);
+   float foam= smoothstep(.58,.88,fbm(q*vec2(34.,82.)+vec2(t*.24,-t*.13)))*waveHeight;
+   vec3 viewDir=normalize(vec3((.5-p.x)*.7,.25,1.));
+   vec3 sunDir=normalize(vec3((sunPos.x-p.x)*1.5,(.5-sunPos.y)*1.4,.7));
+   float spec=pow(max(dot(reflect(-sunDir,normal),viewDir),0.),mix(90.,18.,waveHeight));
+   float glitter=pow(max(0.,dot(normal,sunDir)),mix(55.,12.,waveHeight))*hash(floor(q*vec2(210.,420.)+t*2.));
+   float ripple=fbm(q*vec2(72.,145.)+vec2(t*.35,-t*.2));
+   vec3 waterCol=deep+vec3(.015,.09,.08)*(ripple-.45)+vec3(.08,.14,.12)*foam;
+   waterCol+=vec3(1.,.79,.48)*(spec*.8+glitter*.42)*sunVisible;
+   float a=.22+waveHeight*.22+foam*.08;
+   col=mix(waterCol,col,alpha);alpha=max(alpha,a);
+ }
+ // Subtle procedural land microtexture, respecting the existing SVG land silhouette.
+ if(p.y<=.255){
+   vec2 g=vec2(p.x*aspect,p.y*3.4);
+   float macro=fbm(g*12.);
+   float grain=noise(g*vec2(360.,540.));
+   float blades=fbm(g*vec2(95.,180.)+vec2(0.,t*.035));
+   vec3 earth=mix(vec3(.12,.20,.12),vec3(.35,.39,.21),macro);
+   earth+=vec3(.08,.09,.045)*(grain-.5)+vec3(.04,.07,.025)*(blades-.5);
+   float nearFade=smoothstep(.255,.08,p.y);
+   col=earth;alpha=nearFade*.22;
+ }
+ outColor=vec4(col*alpha,alpha);
+}
+`;
+
+export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,wave,wavePeriod,rain,storm}:Props){
+ const ref=useRef<HTMLCanvasElement>(null);
+ const latest=useRef({sunX,sunY,sunVisible,cloud,wind,windX,wave,wavePeriod,rain,storm});
+ useEffect(()=>{latest.current={sunX,sunY,sunVisible,cloud,wind,windX,wave,wavePeriod,rain,storm};},[sunX,sunY,sunVisible,cloud,wind,windX,wave,wavePeriod,rain,storm]);
+ useEffect(()=>{
+  const canvas=ref.current;if(!canvas)return;
+  const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
+  if(!gl)return;
+  const compile=(type:number,source:string)=>{const s=gl.createShader(type);if(!s)return null;gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn('Weather shader compile:',gl.getShaderInfoLog(s));gl.deleteShader(s);return null;}return s;};
+  const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);if(!vs||!fs)return;
+  const program=gl.createProgram();if(!program)return;gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){console.warn('Weather shader link:',gl.getProgramInfoLog(program));return;}
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  gl.useProgram(program);const pos=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const u=(n:string)=>gl.getUniformLocation(program,n);
+  const uniforms={resolution:u('resolution'),time:u('time'),sunPos:u('sunPos'),sunVisible:u('sunVisible'),cloudCover:u('cloudCover'),windSpeed:u('windSpeed'),windX:u('windX'),waveHeight:u('waveHeight'),wavePeriod:u('wavePeriod'),rain:u('rain'),storm:u('storm')};
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  let raf=0,start=performance.now(),width=0,height=0,visible=true;
+  const resize=()=>{const r=canvas.getBoundingClientRect(),dpr=Math.min(1.25,window.devicePixelRatio||1);width=Math.max(1,Math.floor(r.width*dpr));height=Math.max(1,Math.floor(r.height*dpr));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);}};
+  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+  const draw=(now:number)=>{if(!visible){raf=requestAnimationFrame(draw);return;}const v=latest.current;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(uniforms.resolution,width,height);gl.uniform1f(uniforms.time,(now-start)/1000);gl.uniform2f(uniforms.sunPos,v.sunX/100,1-v.sunY/100);gl.uniform1f(uniforms.sunVisible,v.sunVisible?1:0);gl.uniform1f(uniforms.cloudCover,v.cloud/100);gl.uniform1f(uniforms.windSpeed,v.wind);gl.uniform1f(uniforms.windX,v.windX);gl.uniform1f(uniforms.waveHeight,Math.min(1,v.wave/3));gl.uniform1f(uniforms.wavePeriod,v.wavePeriod);gl.uniform1f(uniforms.rain,v.rain?1:0);gl.uniform1f(uniforms.storm,v.storm?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);raf=requestAnimationFrame(draw);};
+  const io=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??true;});io.observe(canvas);
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(draw);else{visible=true;draw(start);}
+  return()=>{cancelAnimationFrame(raf);observer.disconnect();io.disconnect();gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);};
+ },[]);
+ return <canvas ref={ref} className="weather-shader-canvas" aria-hidden="true"/>;
+}
