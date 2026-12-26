@@ -628,3 +628,28 @@ html[data-display-mode="dark"] .weather-metrics b,html[data-display-mode="dark"]
 html[data-display-mode="dark"] .weather-toolbar button,html[data-display-mode="dark"] .weather-unit-row select{background:#17251b;border-color:#405546;color:#e4ece4}
 @media(max-width:700px){.weather-page{padding-top:85px}.weather-landscape{height:270px;border-radius:20px}.weather-toolbar{align-items:flex-start;flex-direction:column}.weather-toolbar>div:last-child{width:100%}.weather-toolbar button{flex:1;justify-content:center}.weather-metrics{grid-template-columns:1fr}.weather-days{grid-template-columns:repeat(7,112px)}}
 @media(prefers-reduced-motion:reduce){.weather-cloud-layer{animation:none}}
+
+/* Detailed illustrated coastal weather scene */
+.weather-landscape{background:#4d94b4!important;isolation:isolate}
+.weather-sky{position:absolute;inset:0 0 36%;z-index:0;background:var(--weather-sky);transition:background 1.8s ease}
+.weather-base-art{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;pointer-events:none;user-select:none}
+.weather-sun{z-index:1;width:clamp(40px,6vw,76px);height:clamp(40px,6vw,76px);background:radial-gradient(circle,#fffde2 0%,#fff8c9 24%,rgba(255,239,177,.46) 54%,transparent 76%);box-shadow:0 0 32px 8px rgba(255,244,190,.25);filter:none;transition:top 1.8s ease,left 1.8s ease,opacity 1.8s ease}
+.weather-cloud-layer{z-index:3;inset:0 0 32%;overflow:hidden;pointer-events:none;transition:opacity 2s ease,filter 2s ease}
+.weather-cloud-layer i{position:absolute;display:block;width:36%;height:36%;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.82),rgba(255,255,255,.58) 48%,transparent 74%);filter:blur(10px)}
+.weather-cloud-layer i:nth-child(1){left:5%;top:10%;transform:scale(1.2)}
+.weather-cloud-layer i:nth-child(2){left:32%;top:22%;transform:scale(1.45)}
+.weather-cloud-layer i:nth-child(3){left:62%;top:5%;transform:scale(1.35)}
+.weather-cloud-layer i:nth-child(4){left:78%;top:30%;transform:scale(.95)}
+.weather-landscape.is-rain .weather-cloud-layer i{background:radial-gradient(ellipse at 50% 55%,rgba(55,69,81,.94),rgba(82,99,111,.85) 50%,transparent 76%);filter:blur(14px)}
+.weather-landscape.is-storm .weather-cloud-layer i{background:radial-gradient(ellipse at 50% 55%,rgba(27,37,48,.98),rgba(58,70,81,.9) 52%,transparent 77%)}
+.weather-atmosphere{position:absolute;z-index:4;inset:0 0 22%;background:linear-gradient(180deg,rgba(245,235,207,.12),rgba(239,239,219,.4));mix-blend-mode:screen;pointer-events:none;transition:opacity 2s ease}
+.weather-ocean-glint{position:absolute;z-index:5;left:50%;top:47%;width:20%;height:35%;transform:translateX(-50%);background:repeating-linear-gradient(180deg,transparent 0 5px,rgba(255,246,192,.55) 6px 8px,transparent 9px 14px);filter:blur(2px);mask-image:radial-gradient(ellipse,black 0%,transparent 70%);pointer-events:none;transition:left 2s ease,opacity 2s ease}
+.weather-wind-sheen{position:absolute;z-index:5;left:-12%;right:-12%;top:57%;height:20%;background:repeating-linear-gradient(177deg,transparent 0 15px,rgba(220,248,239,.18) 16px 17px,transparent 18px 30px);mask-image:linear-gradient(90deg,transparent,black 20%,black 80%,transparent);animation:weather-water-flow var(--wind-duration,10s) linear infinite;transform:translateX(var(--wind-shift,0));pointer-events:none}
+@keyframes weather-water-flow{from{background-position:0 0}to{background-position:180px 0}}
+.weather-particles{z-index:6}
+.weather-fog-bank{position:absolute;z-index:6;inset:26% -10% 15%;background:linear-gradient(180deg,transparent,rgba(233,239,229,.42) 48%,rgba(233,239,229,.2));filter:blur(16px);animation:weather-fog-drift 24s ease-in-out infinite alternate;pointer-events:none}
+@keyframes weather-fog-drift{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+.weather-landscape.is-fog .weather-base-art{filter:saturate(.68) contrast(.82)}
+.weather-landscape.is-storm .weather-base-art{filter:brightness(.72) saturate(.78) contrast(1.05)}
+.weather-landscape-info,.weather-solar-info{z-index:8}
+@media(prefers-reduced-motion:reduce){.weather-wind-sheen,.weather-fog-bank{animation:none}}
