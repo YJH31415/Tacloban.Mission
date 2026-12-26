@@ -669,3 +669,39 @@ html[data-display-mode="dark"] .weather-alert-heading small,html[data-display-mo
 html[data-display-mode="dark"] .weather-alert-item p,html[data-display-mode="dark"] .weather-alert-heading>a,html[data-display-mode="dark"] .weather-official-links a{color:#d9e8dc}
 html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2d0c5}
 @media(max-width:600px){.weather-alert-heading{flex-direction:column}.weather-alert-item>div{flex-direction:column;gap:4px}}
+
+/* Weather panorama: full-bleed upper-page background with one shared horizon */
+.weather-page{overflow:visible}
+.weather-page>.weather-landscape{width:100vw;max-width:none;height:clamp(320px,39vw,500px);margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);margin-top:8px;margin-bottom:18px;border-radius:0;box-shadow:none;overflow:hidden;isolation:isolate;background:#398da2}
+.weather-page>.weather-landscape:after{content:"";position:absolute;z-index:7;inset:auto 0 0;height:22%;background:linear-gradient(180deg,transparent,rgba(8,37,39,.24));pointer-events:none}
+.weather-sky{position:absolute;inset:0;background:var(--weather-sky);transition:background 2s ease;z-index:0}
+.weather-base-art{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;pointer-events:none;user-select:none}
+.weather-cloud-layer{position:absolute;z-index:3;inset:0 0 49%;opacity:var(--cloud-cover,.18);background:none;overflow:hidden;pointer-events:none;animation:weather-cloud-drift 100s linear infinite}
+.weather-cloud-layer i{position:absolute;display:block;width:clamp(170px,27vw,420px);height:clamp(65px,11vw,145px);border-radius:55% 48% 42% 46%;background:radial-gradient(ellipse at 36% 68%,rgba(255,255,255,.94) 0%,rgba(255,255,255,.83) 25%,rgba(232,242,244,.72) 48%,rgba(202,220,225,.34) 65%,transparent 78%);filter:blur(2.5px);box-shadow:inset 0 -12px 20px rgba(117,142,157,.12)}
+.weather-cloud-layer i:before,.weather-cloud-layer i:after{content:"";position:absolute;border-radius:50%;background:radial-gradient(ellipse at 40% 65%,rgba(255,255,255,.96),rgba(239,247,248,.78) 52%,rgba(190,211,221,.2) 72%,transparent 78%)}
+.weather-cloud-layer i:before{width:58%;height:125%;left:13%;top:-47%}
+.weather-cloud-layer i:after{width:52%;height:112%;right:9%;top:-34%}
+.weather-cloud-layer .cloud-a{left:4%;top:27%;transform:scale(.78)}
+.weather-cloud-layer .cloud-b{left:28%;top:8%;transform:scale(1.08)}
+.weather-cloud-layer .cloud-c{left:57%;top:29%;transform:scale(.72)}
+.weather-cloud-layer .cloud-d{left:76%;top:7%;transform:scale(.88)}
+.weather-cloud-layer .cloud-e{left:43%;top:46%;transform:scale(.55)}
+.weather-landscape.is-rain .weather-cloud-layer i{background:radial-gradient(ellipse at 38% 55%,#566775 0%,#71818b 35%,#9aa8ad 58%,transparent 79%);box-shadow:inset 0 -18px 24px rgba(25,40,52,.45);filter:blur(4px)}
+.weather-landscape.is-storm .weather-cloud-layer i{background:radial-gradient(ellipse at 40% 48%,#263440 0%,#43515d 42%,#75818a 63%,transparent 80%);box-shadow:inset 0 -22px 30px rgba(8,20,32,.7);filter:blur(5px)}
+.weather-atmosphere{position:absolute;z-index:4;inset:0 0 48%;background:linear-gradient(180deg,rgba(255,235,205,calc(var(--air-haze,0)*.16)),rgba(231,237,220,calc(var(--air-haze,0)*.6)));opacity:1;mix-blend-mode:screen;pointer-events:none}
+.weather-sun{position:absolute;z-index:5;left:var(--sun-x,50%);top:var(--sun-y,47%);width:clamp(34px,4.5vw,64px);height:clamp(34px,4.5vw,64px);border-radius:50%;transform:translate(-50%,-50%);opacity:var(--sun-opacity,0);background:radial-gradient(circle at 42% 38%,#fffef0 0%,#fff4c7 43%,#f5d99c 72%,rgba(245,217,156,.2) 100%);box-shadow:0 0 18px 5px rgba(255,239,183,.58),0 0 58px 20px rgba(255,220,150,.26);filter:none;transition:left 2s ease,top 2s ease,opacity 2s ease}
+.weather-sun-glow{position:absolute;z-index:4;left:var(--sun-x,50%);top:var(--sun-y,47%);width:42vw;height:42vw;max-width:540px;max-height:540px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,239,191,.2),rgba(255,224,170,.08) 34%,transparent 70%);opacity:var(--sun-opacity,0);pointer-events:none;transition:left 2s ease,top 2s ease,opacity 2s ease}
+.weather-ocean-glint{position:absolute;z-index:4;left:var(--sun-x,50%);top:48%;width:clamp(55px,11vw,180px);height:34%;transform:translateX(-50%);background:repeating-linear-gradient(180deg,transparent 0 4px,rgba(255,246,198,.68) 5px 7px,transparent 8px 12px);filter:blur(1.5px);mask-image:linear-gradient(90deg,transparent,black 35%,black 65%,transparent);opacity:var(--sun-opacity,0);pointer-events:none;transition:left 2s ease,opacity 2s ease}
+.weather-water-motion{position:absolute;z-index:4;left:0;right:0;top:49%;height:27%;pointer-events:none;opacity:calc(.18 + var(--wave-height,0)*.5);background:repeating-linear-gradient(177deg,transparent 0 10px,rgba(225,247,237,.18) 11px 12px,transparent 13px 24px);mask-image:linear-gradient(180deg,transparent,black 15%,black 85%,transparent);animation:weather-water-flow var(--wave-speed,5s) linear infinite}
+.weather-landscape.sea-calm .weather-water-motion{opacity:.12;filter:blur(1px)}
+.weather-landscape.sea-rough .weather-water-motion,.weather-landscape.sea-stormy .weather-water-motion{background:repeating-linear-gradient(174deg,transparent 0 6px,rgba(237,250,243,.3) 7px 9px,transparent 10px 16px);opacity:.62}
+.weather-wind-sheen{position:absolute;z-index:5;left:-12%;right:-12%;top:51%;height:21%;background:repeating-linear-gradient(177deg,transparent 0 15px,rgba(220,248,239,.18) 16px 17px,transparent 18px 30px);mask-image:linear-gradient(90deg,transparent,black 20%,black 80%,transparent);animation:weather-water-flow var(--wind-duration,10s) linear infinite;transform:translateX(var(--wind-shift,0));pointer-events:none}
+.weather-landscape.sea-rough:before,.weather-landscape.sea-stormy:before{content:"";position:absolute;z-index:5;left:0;right:0;top:57%;height:18%;background:repeating-linear-gradient(174deg,transparent 0 22px,rgba(244,251,240,.3) 23px 26px,transparent 27px 42px);filter:blur(1px);opacity:var(--wave-height,.4);pointer-events:none}
+.weather-particles{position:absolute;z-index:6;inset:0;width:100%;height:100%;pointer-events:none}
+.weather-fog-bank{position:absolute;z-index:6;inset:29% -10% 13%;background:linear-gradient(180deg,transparent,rgba(233,239,229,.45) 48%,rgba(233,239,229,.2));filter:blur(16px);animation:weather-fog-drift 24s ease-in-out infinite alternate;pointer-events:none}
+.weather-landscape.is-fog .weather-base-art{filter:saturate(.68) contrast(.82)}
+.weather-landscape.is-storm .weather-base-art{filter:brightness(.72) saturate(.78) contrast(1.05)}
+.weather-landscape-info{z-index:8;top:clamp(18px,3vw,38px)}
+.weather-solar-info{z-index:8;bottom:14px}
+@media(max-width:700px){.weather-page>.weather-landscape{height:340px;margin-top:6px;margin-bottom:14px;border-radius:0}.weather-landscape-info strong{font-size:48px}.weather-solar-info{font-size:9px;right:12px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){.weather-cloud-layer,.weather-water-motion,.weather-wind-sheen,.weather-fog-bank{animation:none}}
