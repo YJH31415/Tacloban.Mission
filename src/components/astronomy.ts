@@ -76,5 +76,5 @@ export function calculateMoon(loc:{lat:number;lon:number},date=new Date()):MoonS
  if(lunarOffset<penumbraRadius+moonRadius){lunarEclipse='penumbral';lunarEclipseMagnitude=clamp((penumbraRadius+moonRadius-lunarOffset)/(2*moonRadius),0,1)}
  if(lunarOffset<umbraRadius+moonRadius){lunarEclipse='partial';lunarEclipseMagnitude=clamp((umbraRadius+moonRadius-lunarOffset)/(2*moonRadius),0,1)}
  if(lunarOffset<umbraRadius-moonRadius){lunarEclipse='total';lunarEclipseMagnitude=1}
- return {alt:moonH.alt,az:moonH.az,illumination,phaseAngle:elong*DEG,waxing,angularDiameter:moonRadius*2,phaseName,solarEclipse,solarEclipseMagnitude,lunarEclipse,lunarEclipseMagnitude,lunarShadowOffset:clamp(lunarOffset/Math.max(.01,umbraRadius+moonRadius),0,1)};
+ return {alt:moonH.alt,az:moonH.az,illumination,phaseAngle:elong*DEG,waxing,angularDiameter:moonRadius*2,phaseName,solarEclipse,solarEclipseMagnitude,lunarEclipse,lunarEclipseMagnitude,lunarShadowOffset:clamp(.5+lunarOffset/Math.max(.01,umbraRadius+moonRadius)*.5,0,1)};
 }
