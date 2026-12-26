@@ -734,3 +734,22 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
 .weather-atmosphere{z-index:1!important;pointer-events:none}
 .weather-particles,.weather-fog-bank{z-index:6!important}
 .weather-landscape-info,.weather-solar-info{z-index:8!important}
+
+
+/* Moon rendering and lunar light integration */
+.weather-moon{position:absolute;z-index:3;display:block;border-radius:50%;pointer-events:none;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,231,183,.42)) drop-shadow(0 0 15px rgba(255,220,160,.2));transition:left 2s ease,top 2s ease,opacity 2s ease,width 2s ease,height 2s ease}
+.weather-moon.is-solar-eclipse{filter:drop-shadow(0 0 2px rgba(255,238,195,.9)) drop-shadow(0 0 8px rgba(255,220,160,.62))}
+.weather-landscape.is-solar-eclipse .weather-sun-glow{opacity:1!important;filter:brightness(1.65) saturate(1.2)}
+.weather-lunar-info{position:absolute;z-index:8;left:clamp(12px,3vw,32px);bottom:14px;max-width:65%;padding:5px 9px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(8,24,31,.34);backdrop-filter:blur(8px);color:rgba(255,245,220,.9);font-size:10px;line-height:1.45;text-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none}
+.weather-solar-info{max-width:48%;padding:5px 9px;border-radius:9px;background:rgba(8,24,31,.28);backdrop-filter:blur(8px)}
+.weather-sun-glow{z-index:1!important}
+.weather-sun{z-index:2!important}
+.weather-moon{z-index:3!important}
+.weather-shader-canvas.weather-cloud-pass{z-index:4!important}
+.weather-base-art{z-index:5!important}
+.weather-shader-canvas.weather-surface-pass{z-index:6!important}
+.weather-atmosphere{z-index:1!important;pointer-events:none}
+.weather-particles,.weather-fog-bank{z-index:7!important}
+.weather-landscape-info,.weather-solar-info,.weather-lunar-info{z-index:8!important}
+@media(max-width:700px){.weather-lunar-info{bottom:9px;max-width:58%;font-size:9px}.weather-solar-info{bottom:9px;max-width:43%;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.weather-moon{transition:none}}
