@@ -31,7 +31,7 @@ uniform float twilight;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,-1.2,1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
-float cloudDensityAt(vec2 p,float t){vec2 cp=vec2(p.x*1.45,p.y*2.25);float speed=clamp(.15+windSpeed*.018,.15,1.35);vec2 drift=vec2(windX,windY)*t*(.018*speed);float shape=fbm(cp*3.2+drift+vec2(sin(t*.025+cp.y)*.035,cos(t*.019+cp.x)*.025));float detail=fbm(cp*11.+drift*2.4);float amount=smoothstep(.025,.92,cloudCover);float threshold=mix(.91,.60,amount);float d=smoothstep(threshold-.12,threshold+.18,shape*.76+detail*.24)*amount;return d*smoothstep(.49,.57,p.y)*(1.-smoothstep(.88,.98,p.y));}
+float cloudDensityAt(vec2 p,float t){vec2 cp=vec2(p.x*1.45,p.y*2.25);float speed=clamp(.18+windSpeed*.012,.18,.95);vec2 drift=vec2(windX,windY)*t*(.0085*speed);float shape=fbm(cp*3.2+drift+vec2(sin(t*.025+cp.y)*.035,cos(t*.019+cp.x)*.025));float detail=fbm(cp*11.+drift*2.4);float amount=smoothstep(.025,.92,cloudCover);float threshold=mix(.91,.60,amount);float d=smoothstep(threshold-.12,threshold+.18,shape*.76+detail*.24)*amount;return d*smoothstep(.49,.57,p.y)*(1.-smoothstep(.88,.98,p.y));}
 float water(vec2 p,float t){float a=sin(p.x*20.+t*1.1+sin(p.y*13.-t*.7)*1.4);float b=sin(p.x*43.-p.y*19.-t*1.7);float c=sin(p.x*87.+p.y*54.+t*2.1);float n=fbm(p*vec2(22.,55.)+vec2(t*.18,-t*.1));return a*.42+b*.2+c*.08+(n-.5)*.8;}
 void main(){
  vec2 p=uv;float aspect=resolution.x/max(1.,resolution.y);float t=time;
