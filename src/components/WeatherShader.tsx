@@ -26,7 +26,10 @@ uniform float wavePeriod;
 uniform float rain;
 uniform float storm;
 uniform float daylight;
-uniform float twilight;\nuniform vec2 moonPos;\nuniform float moonVisible;\nuniform float moonIllumination;
+uniform float twilight;
+uniform vec2 moonPos;
+uniform float moonVisible;
+uniform float moonIllumination;
 
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -79,11 +82,19 @@ void main(){
    float glitter=pow(max(0.,dot(normal,sunDir)),mix(55.,12.,waveHeight))*hash(floor(q*vec2(210.,420.)+t*2.));
    float ripple=fbm(q*vec2(72.,145.)+vec2(t*.35,-t*.2));
    float shadow=cloudDensityAt(vec2(p.x+(sunPos.x-.5)*(.72-p.y)*.75,.68+(sunPos.y-.5)*.10),t);
-   float shadowStrength=shadow*sunVisible*(.30+daylight*.22);\n   float moonCloud=cloudDensityAt(vec2(moonPos.x,.68),t);\n   float moonLight=moonVisible*moonIllumination*(1.-cloudCover*.72)*(1.-moonCloud*.75)*(1.-daylight*.88);
+   float shadowStrength=shadow*sunVisible*(.30+daylight*.22);
+   float moonCloud=cloudDensityAt(vec2(moonPos.x,.68),t);
+   float moonLight=moonVisible*moonIllumination*(1.-cloudCover*.72)*(1.-moonCloud*.75)*(1.-daylight*.88);
    vec3 waterCol=deep+vec3(.015,.09,.08)*(ripple-.45)+vec3(.08,.14,.12)*foam;
    waterCol*=1.-shadowStrength;
    vec3 reflectionTint=mix(vec3(.72,.82,1.),vec3(1.,.34,.16),twilight);
-   waterCol+=reflectionTint*(spec*.8+glitter*.42)*sunVisible;\n   float reflectionDepth=smoothstep(.505,.465,p.y)*smoothstep(.255,.315,p.y);\n   float reflectionWidth=.005+depth*.055+waveHeight*.014;\n   float reflectionShift=sin(q.y*18.+t*1.1)*(.002+waveHeight*.009)+sin(q.y*41.-t*.7)*.002;\n   float moonPath=exp(-pow((p.x-moonPos.x-reflectionShift)/reflectionWidth,2.))*reflectionDepth;\n   float moonSpark=step(.72,hash(floor(q*vec2(170.,360.)+t*1.7)))*(.25+.75*waveHeight);\n   waterCol+=vec3(1.,.84,.59)*moonPath*moonLight*(.16+moonSpark*.48+spec*.16);
+   waterCol+=reflectionTint*(spec*.8+glitter*.42)*sunVisible;
+   float reflectionDepth=smoothstep(.505,.465,p.y)*smoothstep(.255,.315,p.y);
+   float reflectionWidth=.005+depth*.055+waveHeight*.014;
+   float reflectionShift=sin(q.y*18.+t*1.1)*(.002+waveHeight*.009)+sin(q.y*41.-t*.7)*.002;
+   float moonPath=exp(-pow((p.x-moonPos.x-reflectionShift)/reflectionWidth,2.))*reflectionDepth;
+   float moonSpark=step(.72,hash(floor(q*vec2(170.,360.)+t*1.7)))*(.25+.75*waveHeight);
+   waterCol+=vec3(1.,.84,.59)*moonPath*moonLight*(.16+moonSpark*.48+spec*.16);
    waterCol=mix(waterCol,waterCol*vec3(.66,.73,.88),1.-daylight*.78);
    float a=.22+waveHeight*.22+foam*.08;
    col=mix(waterCol,col,alpha);alpha=max(alpha,a);
@@ -97,7 +108,9 @@ void main(){
    vec3 earth=mix(vec3(.025,.045,.065),vec3(.12,.20,.12),daylight);
    earth=mix(earth,mix(vec3(.30,.12,.075),vec3(.48,.29,.15),macro),daylight);
    earth=mix(earth,vec3(.34,.16,.12),twilight*.48);
-   earth+=vec3(.08,.09,.045)*(grain-.5)+vec3(.04,.07,.025)*(blades-.5);\n   float moonGround=moonVisible*moonIllumination*(1.-daylight*.92)*(1.-cloudCover*.68);\n   earth+=vec3(.035,.029,.014)*moonGround;
+   earth+=vec3(.08,.09,.045)*(grain-.5)+vec3(.04,.07,.025)*(blades-.5);
+   float moonGround=moonVisible*moonIllumination*(1.-daylight*.92)*(1.-cloudCover*.68);
+   earth+=vec3(.035,.029,.014)*moonGround;
    float shadow=cloudDensityAt(vec2(p.x+(sunPos.x-.5)*(.78-p.y)*.62,.68+(sunPos.y-.5)*.10),t);
    float shadowStrength=shadow*sunVisible*(.34+daylight*.24);
    earth*=1.-shadowStrength;
