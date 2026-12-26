@@ -1,6 +1,6 @@
 import {useEffect,useRef} from 'react';
 
-type Props={sunX:number;sunY:number;sunVisible:boolean;cloud:number;wind:number;windX:number;wave:number;wavePeriod:number;rain:boolean;storm:boolean;daylight:number;twilight:number;};
+type Props={sunX:number;sunY:number;sunVisible:boolean;cloud:number;wind:number;windX:number;windY:number;layer:'clouds'|'surface';wave:number;wavePeriod:number;rain:boolean;storm:boolean;daylight:number;twilight:number;};
 
 const vertex=`#version 300 es
 in vec2 position;
@@ -19,6 +19,8 @@ uniform float sunVisible;
 uniform float cloudCover;
 uniform float windSpeed;
 uniform float windX;
+uniform float windY;
+uniform float layerMode;
 uniform float waveHeight;
 uniform float wavePeriod;
 uniform float rain;
@@ -29,17 +31,20 @@ uniform float twilight;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,-1.2,1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
+float cloudDensityAt(vec2 p,float t){vec2 cp=vec2(p.x*1.45,p.y*2.25);float speed=clamp(.15+windSpeed*.018,.15,1.35);vec2 drift=vec2(windX,windY)*t*(.018*speed);float shape=fbm(cp*3.2+drift+vec2(sin(t*.025+cp.y)*.035,cos(t*.019+cp.x)*.025));float detail=fbm(cp*11.+drift*2.4);float amount=smoothstep(.025,.92,cloudCover);float threshold=mix(.91,.60,amount);float d=smoothstep(threshold-.12,threshold+.18,shape*.76+detail*.24)*amount;return d*smoothstep(.49,.57,p.y)*(1.-smoothstep(.88,.98,p.y));}
 float water(vec2 p,float t){float a=sin(p.x*20.+t*1.1+sin(p.y*13.-t*.7)*1.4);float b=sin(p.x*43.-p.y*19.-t*1.7);float c=sin(p.x*87.+p.y*54.+t*2.1);float n=fbm(p*vec2(22.,55.)+vec2(t*.18,-t*.1));return a*.42+b*.2+c*.08+(n-.5)*.8;}
 void main(){
  vec2 p=uv;float aspect=resolution.x/max(1.,resolution.y);float t=time;
  vec3 col=vec3(0.);float alpha=0.;
  // Volumetric-looking cloud field: multi-scale density, warped edges and self-shadow.
- if(p.y>.49){
+ if(layerMode<.5 && p.y>.49){
    vec2 cp=vec2(p.x*aspect*1.45,p.y*2.25);
-   vec2 drift=vec2(windX,0.18)*t*(.012+windSpeed*.00035);
-   float warp=fbm(cp*2.1+drift);
-   float broad=fbm(cp*3.2+drift+warp*.7);
-   float detail=fbm(cp*11.0+drift*2.4);
+   float speed=clamp(.15+windSpeed*.018,.15,1.35);
+   vec2 drift=vec2(windX,windY)*t*(.018*speed);
+   vec2 morph=vec2(sin(t*.025+cp.y)*.035,cos(t*.019+cp.x)*.025)*(0.35+speed*.65);
+   float warp=fbm(cp*2.1+drift+morph);
+   float broad=fbm(cp*3.2+drift+warp*.7+morph);
+   float detail=fbm(cp*11.0+drift*2.4+morph*2.);
    float amount=smoothstep(.025,.92,cloudCover);
    float coverage=mix(.91,.60,amount);
    float density=smoothstep(coverage-.12,coverage+.18,broad*.76+detail*.24);
@@ -57,7 +62,7 @@ void main(){
    col+=mix(vec3(1.,.78,.55),vec3(1.,.30,.12),twilight)*halo;
  }
  // Ocean surface overlays the original coastline illustration without changing shoreline geometry.
- if(p.y>.255 && p.y<.505){
+ if(layerMode>.5 && p.y>.255 && p.y<.505){
    vec2 q=vec2(p.x*aspect,p.y*2.0);
    float h=water(q,t*(.75+wavePeriod*.035));
    float hx=water(q+vec2(.003,0.),t*(.75+wavePeriod*.035))-h;
@@ -73,7 +78,10 @@ void main(){
    float spec=pow(max(dot(reflect(-sunDir,normal),viewDir),0.),mix(90.,18.,waveHeight));
    float glitter=pow(max(0.,dot(normal,sunDir)),mix(55.,12.,waveHeight))*hash(floor(q*vec2(210.,420.)+t*2.));
    float ripple=fbm(q*vec2(72.,145.)+vec2(t*.35,-t*.2));
+   float shadow=cloudDensityAt(vec2(p.x+(sunPos.x-.5)*(.72-p.y)*.75,.68+(sunPos.y-.5)*.10),t);
+   float shadowStrength=shadow*sunVisible*(.30+daylight*.22);
    vec3 waterCol=deep+vec3(.015,.09,.08)*(ripple-.45)+vec3(.08,.14,.12)*foam;
+   waterCol*=1.-shadowStrength;
    vec3 reflectionTint=mix(vec3(.72,.82,1.),vec3(1.,.34,.16),twilight);
    waterCol+=reflectionTint*(spec*.8+glitter*.42)*sunVisible;
    waterCol=mix(waterCol,waterCol*vec3(.66,.73,.88),1.-daylight*.78);
@@ -81,7 +89,7 @@ void main(){
    col=mix(waterCol,col,alpha);alpha=max(alpha,a);
  }
  // Subtle procedural land microtexture, respecting the existing SVG land silhouette.
- if(p.y<=.255){
+ if(layerMode>.5 && p.y<=.255){
    vec2 g=vec2(p.x*aspect,p.y*3.4);
    float macro=fbm(g*12.);
    float grain=noise(g*vec2(360.,540.));
@@ -90,6 +98,9 @@ void main(){
    earth=mix(earth,mix(vec3(.30,.12,.075),vec3(.48,.29,.15),macro),daylight);
    earth=mix(earth,vec3(.34,.16,.12),twilight*.48);
    earth+=vec3(.08,.09,.045)*(grain-.5)+vec3(.04,.07,.025)*(blades-.5);
+   float shadow=cloudDensityAt(vec2(p.x+(sunPos.x-.5)*(.78-p.y)*.62,.68+(sunPos.y-.5)*.10),t);
+   float shadowStrength=shadow*sunVisible*(.34+daylight*.24);
+   earth*=1.-shadowStrength;
    float nearFade=smoothstep(.255,.08,p.y);
    col=earth;alpha=nearFade*.22;
  }
