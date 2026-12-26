@@ -717,3 +717,10 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
 .weather-particles{z-index:5}
 .weather-landscape-info,.weather-solar-info{z-index:7}
 @media(prefers-reduced-motion:reduce){.weather-shader-canvas{display:none}}
+
+/* Gradual solar-cycle color and exposure changes */
+.weather-base-art{filter:brightness(var(--scene-brightness,1)) saturate(var(--scene-saturation,1));transition:filter 3s ease}
+.weather-landscape.is-fog .weather-base-art{filter:brightness(calc(var(--scene-brightness,1)*.88)) saturate(calc(var(--scene-saturation,1)*.68)) contrast(.84)}
+.weather-landscape.is-storm .weather-base-art{filter:brightness(calc(var(--scene-brightness,1)*.78)) saturate(calc(var(--scene-saturation,1)*.78)) contrast(1.05)}
+.weather-sun{background:radial-gradient(circle at 42% 38%,#fffef0 0%,rgb(var(--sun-rgb,255,244,205)) 46%,rgba(var(--sun-rgb,255,244,205),.68) 72%,transparent 100%);box-shadow:0 0 20px 6px rgba(var(--sun-rgb,255,244,205),.52),0 0 58px 20px rgba(var(--sun-rgb,255,244,205),.24);transition:background 3s ease,box-shadow 3s ease,left 2s ease,top 2s ease,opacity 2s ease}
+.weather-sun-glow{background:radial-gradient(circle,rgba(var(--sun-rgb,255,244,205),.22),rgba(var(--sun-rgb,255,244,205),.09) 34%,transparent 72%);transition:background 3s ease,opacity 2s ease}
