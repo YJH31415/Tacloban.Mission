@@ -32,7 +32,7 @@ export default function WeatherDashboard({siteLanguage,onOpenLocation,units}:{si
   try{
    const urls=[
     q('https://api.open-meteo.com/v1/forecast',{current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',hourly:'temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,cloud_cover,visibility,uv_index',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max',forecast_days:'7'}),
-    q('https://air-quality-api.open-meteo.com/v1/air-quality',{current:'pm10,pm2_5,ozone,us_aqi,european_aqi',forecast_days:'5'}),
+    q('https://air-quality-api.open-meteo.com/v1/air-quality',{current:'pm10,pm2_5,ozone,dust,us_aqi,european_aqi',forecast_days:'5'}),
     q('https://marine-api.open-meteo.com/v1/marine',{hourly:'wave_height,wave_direction,wave_period',forecast_days:'3'}),
     q('https://flood-api.open-meteo.com/v1/flood',{daily:'river_discharge',forecast_days:'7'})
    ];
@@ -46,7 +46,7 @@ export default function WeatherDashboard({siteLanguage,onOpenLocation,units}:{si
  useEffect(()=>{void refresh()},[refresh]);
  useEffect(()=>{let timer=0;const schedule=()=>{const n=new Date(),next=new Date(n);next.setMinutes(n.getMinutes()<30?30:60,0,0);timer=window.setTimeout(()=>{void refresh();schedule()},next.getTime()-n.getTime())};schedule();return()=>window.clearTimeout(timer)},[refresh]);
  useEffect(()=>{const calc=()=>{const p=solarPosition(new Date(),location.lat,location.lon);setSky({rgb:skyColor(p.alt),x:50+Math.sin(p.az*Math.PI/180)*40,y:48-Math.max(-.2,Math.sin(p.alt*Math.PI/180))*30,alt:p.alt})};calc();const id=window.setInterval(calc,120000);return()=>window.clearInterval(id)},[location]);
- const code=Number(current?.weather_code??hourly?.weather_code?.[idx]??0),isRain=(code>=51&&code<=67)||(code>=80&&code<=82),isSnow=code>=71&&code<=77,cloud=Number(current?.cloud_cover??0),precip=Number(current?.precipitation??0);
+ const code=Number(current?.weather_code??hourly?.weather_code?.[idx]??0),isRain=(code>=51&&code<=67)||(code>=80&&code<=82),isSnow=code>=71&&code<=77,isMixed=[56,57,66,67].includes(code),isFog=code===45||code===48,cloud=Number(current?.cloud_cover??0),precip=Number(current?.precipitation??0),haze=Number(extra.air?.current?.dust??0)>35||Number(extra.air?.current?.pm10??0)>90;
  const wx=(n:number)=>labels[n]?.[siteLanguage==='ko'?0:siteLanguage==='waray'?2:1]||(siteLanguage==='ko'?'정보 없음':'Unavailable');
  const time=(s:string)=>new Date(s).toLocaleTimeString(siteLanguage==='ko'?'ko-KR':'en-US',{hour:'numeric',minute:'2-digit'});
  const date=(s:string)=>new Date(s+'T12:00:00').toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -54,8 +54,8 @@ export default function WeatherDashboard({siteLanguage,onOpenLocation,units}:{si
  const sunrise=daily?.sunrise?.[0],sunset=daily?.sunset?.[0],air=extra.air?.current||{},uv=Number(hourly?.uv_index?.[idx]??0);
  const card=(title:string,Icon:any,body:React.ReactNode)=><section className="surface weather-card"><h2><Icon size={19}/>{title}</h2>{body}</section>;
  return <div className="weather-dashboard">
-  <section className="weather-scenery" style={{'--sky-rgb':sky.rgb,'--sun-x':sky.x+'%','--sun-y':sky.y+'%','--cloud-opacity':String(Math.min(.85,cloud/110)),'--rain-opacity':String(Math.min(.9,precip/7))} as React.CSSProperties}>
-   <div className="weather-sky-wash"/><div className="weather-sun"/><div className="weather-clouds"/>{isRain&&<div className="weather-rain"/>}{isSnow&&<div className="weather-snow"/>}
+  <section className="weather-scenery" style={{'--sky-rgb':sky.rgb,'--sun-x':sky.x+'%','--sun-y':sky.y+'%','--cloud-opacity':String(Math.min(.85,cloud/110)),'--rain-opacity':String(Math.min(.9,precip/7)),'--sun-visible':String(sky.alt>-7?1:0)} as React.CSSProperties}>
+   <div className="weather-sky-wash"/><div className="weather-sun"/><div className="weather-clouds"/>{(isFog||haze)&&<div className={isFog?'weather-fog':'weather-haze'}/ >}{isRain&&<div className="weather-rain"/>}{(isSnow||isMixed)&&<div className="weather-snow"/>}
    <div className="weather-scenery-caption"><span><MapPin size={15}/>{location.name}</span><strong>{current?fmt(temp(Number(current.temperature_2m)))+tempUnit:'—'}</strong><b>{current?wx(code):tr('날씨 정보 불러오는 중','Loading weather')}</b><small>{current?tr('체감온도 ','Feels like ')+fmt(temp(Number(current.apparent_temperature)))+tempUnit:''}</small><small>{tr('태양 고도 ','Solar altitude ')+fmt(sky.alt,1)+'°'}</small></div>
    <div className="weather-landscape"/>
    <div className="weather-scenery-tools"><button type="button" onClick={onOpenLocation}><MapPin size={15}/>{tr('위치 설정','Location settings')}</button><button type="button" onClick={()=>void refresh()} disabled={busy}><RefreshCw size={15} className={busy?'weather-spin':''}/>{tr('새로고침','Refresh')}</button></div>
