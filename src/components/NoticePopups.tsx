@@ -23,7 +23,7 @@ export default function NoticePopups({notices,siteLanguage,enabled,motionEnabled
  const openRef=useRef(onOpenNotice);
  const text={tag:translatePair(siteLanguage,'중요 공지','Important notice'),open:translatePair(siteLanguage,'공지사항 확인','View announcement'),hide:translatePair(siteLanguage,'다시 보지 않기','Don’t show again'),close:translatePair(siteLanguage,'닫기','Dismiss'),date:(d:string)=>new Date(d).toLocaleDateString(localeFor(siteLanguage))};
  useEffect(()=>{openRef.current=onOpenNotice},[onOpenNotice]);
- const formatDate=(value:string)=>{const [y,m,d]=value.slice(0,10).split('-').map(Number);const date=new Date(y,m-1,d);const weekday=siteLanguage==='ko'?['일','월','화','수','목','금','토'][date.getDay()]:siteLanguage==='waray'?['Dom','Lun','Mar','Miy','Huw','Biy','Sab'][date.getDay()]:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()];return date.toLocaleDateString(localeFor(siteLanguage),{year:'numeric',month:'short',day:'numeric'})+' ('+weekday+')'};
+ const formatDate=(value:string)=>{const [y,m,d]=value.slice(0,10).split('-').map(Number);const date=new Date(y,m-1,d);const weekday=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((day,i)=>translatePair(siteLanguage,['일','월','화','수','목','금','토'][i],day))[date.getDay()];return date.toLocaleDateString(localeFor(siteLanguage),{year:'numeric',month:'short',day:'numeric'})+' ('+weekday+')'};
  const active=enabled?notices.filter(n=>n.published&&n.important&&!permanentlyHidden.includes(n.id)&&!sessionDismissed.includes(n.id)):[];
  const activeKey=active.map(n=>`${n.id}:${n.title}:${n.body}:${n.createdAt}`).join('|');
 
