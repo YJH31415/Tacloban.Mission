@@ -385,6 +385,25 @@ const phrases:Record<string,string>={
   "Waxing gibbous": "차오르는 볼록달",
   "Full moon": "보름달",
   "Waning gibbous": "기우는 볼록달",
-  "Waning crescent": "기우는 그믐달"
+  "Waning crescent": "기우는 그믐달",
+  "Weather information could not be retrieved. Cached information is shown when available.": "날씨 정보를 가져오지 못했습니다. 저장된 정보가 있으면 표시합니다.",
+  "alerts": "건",
+  "Philippine weather agency public CAP alert feed": "필리핀 기상청 공개 CAP 경보 피드",
+  "Last checked": "최근 확인",
+  "No information": "정보 없음",
+  "Typhoon alerts": "태풍 특보",
+  "Weather alert": "기상특보",
+  "No area information": "지역 정보 없음",
+  "Severity unavailable": "심각도 정보 없음",
+  "Expiration time unknown": "종료 시각 미상",
+  "Guidance:": "안내:",
+  "No active public alerts are available in the current feed. This does not guarantee that no hazards exist. Check the latest official announcements.": "현재 피드에 표시할 유효한 공개 경보가 없습니다. 이는 위험이 전혀 없다는 보증이 아닙니다. 최신 공식 발표를 확인하세요.",
+  "Flood information": "홍수 정보",
+  "Marine forecast": "해상 예보",
+  "Visayas regional forecast": "비사야 지역 예보",
+  "Source: PAGASA public CAP feed. Alerts may be absent if no alert is received or the feed is unavailable.": "출처: PAGASA CAP 공개 피드. 경보 미수신·피드 장애 시 빈 목록으로 보일 수 있습니다.",
+  "Wind": "바람",
+  "Ozone": "오존",
+  "Source": "출처"
 };
 export default phrases;

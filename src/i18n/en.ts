@@ -449,6 +449,25 @@ const phrases:Record<string,string>={
   "Schedule": "Schedule",
   "Learn languages": "Learn languages",
   "Q&A": "Q&A",
-  "Admin": "Admin"
+  "Admin": "Admin",
+  "Weather information could not be retrieved. Cached information is shown when available.": "Weather information could not be retrieved. Cached information is shown when available.",
+  "alerts": "alerts",
+  "Philippine weather agency public CAP alert feed": "Philippine weather agency public CAP alert feed",
+  "Last checked": "Last checked",
+  "No information": "No information",
+  "Typhoon alerts": "Typhoon alerts",
+  "Weather alert": "Weather alert",
+  "No area information": "No area information",
+  "Severity unavailable": "Severity unavailable",
+  "Expiration time unknown": "Expiration time unknown",
+  "Guidance:": "Guidance:",
+  "No active public alerts are available in the current feed. This does not guarantee that no hazards exist. Check the latest official announcements.": "No active public alerts are available in the current feed. This does not guarantee that no hazards exist. Check the latest official announcements.",
+  "Flood information": "Flood information",
+  "Marine forecast": "Marine forecast",
+  "Visayas regional forecast": "Visayas regional forecast",
+  "Source: PAGASA public CAP feed. Alerts may be absent if no alert is received or the feed is unavailable.": "Source: PAGASA public CAP feed. Alerts may be absent if no alert is received or the feed is unavailable.",
+  "Wind": "Wind",
+  "Ozone": "Ozone",
+  "Source": "Source"
 };
 export default phrases;
