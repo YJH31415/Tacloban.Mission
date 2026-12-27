@@ -464,6 +464,10 @@ const waray: Record<string,string> = {
   "Stopover ": "Transit ",
   "Solar altitude": "Kahitaas han adlaw",
   "Moon": "Bulan",
-  " updates": " nga update"
+  " updates": " nga update",
+  "Search service error": "Sayop ha serbisyo han pagpamiling",
+  "Unnamed place": "Lugar nga waray ngaran",
+  "Selected · ": "Napili · ",
+  "Drag the pin or click the map to set the exact location.": "Guyura an pin o pindota an mapa basi ibutang an eksakto nga lokasyon."
 };
 export default waray;
