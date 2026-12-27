@@ -1,14 +1,14 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import WeatherShader from './WeatherShader';
-import {translate} from '../i18n';
+import {translate,type SiteLanguage} from '../i18n';
 import {Sun,CloudSun,Cloud,CloudRain,CloudSnow,CloudFog,MapPin,RefreshCw,Wind,Droplets,Gauge,CalendarDays,Clock,ShieldAlert,Waves} from 'lucide-react';
 type Loc={lat:number;lon:number;name:string};type Data={current:any;hourly:any;daily:any;timezone:string;fetchedAt:number;air?:any;marine?:any};
 const DEF:Loc={lat:11.244,lon:125.003,name:'Tacloban, Philippines'};
 const getLoc=():Loc=>{try{const x=JSON.parse(localStorage.getItem('tm-weather-location')||'null');if(x&&Number.isFinite(x.lat)&&Number.isFinite(x.lon))return x}catch{}return DEF};
 const WARAY_MONTHS=['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Setyembre','Oktubre','Nobyembre','Disyembre'];
 const WARAY_DAYS=['Dominggo','Lunes','Martes','Miyerkules','Huwebes','Biyernes','Sabado'];
-function formatWeatherDate(value:string,language:'ko'|'en'|'waray'){const date=new Date(value+'T12:00:00');if(language==='waray')return `${date.getDate()} ${WARAY_MONTHS[date.getMonth()]} (${WARAY_DAYS[date.getDay()]})`;return date.toLocaleDateString(language==='ko'?'ko-KR':'en-US',{weekday:'short',month:'numeric',day:'numeric'})}
-function formatWeatherDateTime(value:string|number|Date,language:'ko'|'en'|'waray'){const date=value instanceof Date?value:new Date(value);if(language==='waray')return `${date.getDate()} ${WARAY_MONTHS[date.getMonth()]} ${date.getFullYear()}, ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;return date.toLocaleString(language==='ko'?'ko-KR':'en-US')}
+function formatWeatherDate(value:string,language:SiteLanguage){const date=new Date(value+'T12:00:00');if(language==='waray')return `${date.getDate()} ${WARAY_MONTHS[date.getMonth()]} (${WARAY_DAYS[date.getDay()]})`;return date.toLocaleDateString(language==='ko'?'ko-KR':language,{weekday:'short',month:'numeric',day:'numeric'})}
+function formatWeatherDateTime(value:string|number|Date,language:'ko'|'en'|'waray'){const date=value instanceof Date?value:new Date(value);if(language==='waray')return `${date.getDate()} ${WARAY_MONTHS[date.getMonth()]} ${date.getFullYear()}, ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;return date.toLocaleString(language==='ko'?'ko-KR':language)}
 const label=(c:number,language:'ko'|'en'|'waray'='ko')=>translate(language,c===0?'맑음':c<=2?'구름 조금':c===3?'흐림':c<=48?'안개':c<=57?'이슬비':c<=67?'비':c<=77?'눈':c<=86?'소나기·눈':'뇌우');
 const ico=(c:number)=>c===0?Sun:c<=2?CloudSun:c<=3?Cloud:c<=48?CloudFog:c<=67||c<=82?CloudRain:c<=86?CloudSnow:CloudRain;
 const dir=(d:number,language:'ko'|'en'|'waray'='ko')=>translate(language,['북','북동','동','남동','남','남서','서','북서'][Math.round((((d%360)+360)%360)/45)%8]);
@@ -56,7 +56,7 @@ function moonShadowPath(waxing:boolean,phaseAngle:number){
  return 'M50 0 A50 50 0 0 '+sweep+' 50 100 C '+(50+side*c*66.7).toFixed(2)+' 66.7 '+(50+side*c*66.7).toFixed(2)+' 33.3 50 0 Z';
 }
 
-function Landscape({data,loc,siteLanguage}:{data:Data|null;loc:Loc;siteLanguage:'ko'|'en'|'waray'}){
+function Landscape({data,loc,siteLanguage}:{data:Data|null;loc:Loc;siteLanguage:SiteLanguage}){
  const tr=(k:string,e:string)=>translate(siteLanguage,k,e);
  const [sun,setSun]=useState(()=>solarPosition(loc));const [moon,setMoon]=useState(()=>moonPosition(loc));
  useEffect(()=>{const calc=()=>{const now=new Date();setSun(solarPosition(loc,now));setMoon(moonPosition(loc,now))};calc();const id=window.setInterval(calc,60000);return()=>clearInterval(id)},[loc.lat,loc.lon]);
