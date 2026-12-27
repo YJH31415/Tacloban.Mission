@@ -1,5 +1,5 @@
 import {Home,CalendarDays,Backpack,Phone} from 'lucide-react';
 import type {Page} from '../../app/navigation';
-import {navigationLabel,translate as t} from '../../i18n';
-type Props={page:Page;onNavigate:(page:Page)=>void;siteLanguage:'ko'|'en'|'waray'};
+import {navigationLabel,translate as t,type SiteLanguage} from '../../i18n';
+type Props={page:Page;onNavigate:(page:Page)=>void;siteLanguage:SiteLanguage};
 export default function BottomDock({page,onNavigate,siteLanguage}:Props){const items=[[Home,navigationLabel(siteLanguage,'home'),'home'],[CalendarDays,navigationLabel(siteLanguage,'schedule'),'schedule'],[Backpack,navigationLabel(siteLanguage,'packing'),'packing'],[Phone,navigationLabel(siteLanguage,'emergency'),'emergency']] as const;return <nav className="dock" aria-label={t(siteLanguage,'빠른 메뉴','Quick navigation')}>{items.map(([Icon,label,id])=><button className={page===id?'on':''} onClick={()=>onNavigate(id)} key={id}><Icon size={19}/><small>{label}</small></button>)}</nav>}

@@ -303,6 +303,16 @@ const phrases:Record<string,string>={
   "Unnamed location": "Lokasyon nga waray ngaran",
   "Latitude": "Latitude",
   "Longitude": "Longitude",
-  "Using current location requires browser permission. Location is stored only in this browser on this device.": "Kinahanglan hin permiso han browser ha paggamit han yana nga lokasyon. Dida la hini nga browser ngan aparato matitipigan an impormasyon."
+  "Using current location requires browser permission. Location is stored only in this browser on this device.": "Kinahanglan hin permiso han browser ha paggamit han yana nga lokasyon. Dida la hini nga browser ngan aparato matitipigan an impormasyon.",
+  "Weather alert": "Pahibaro han panahon",
+  "Severity unavailable": "Waray impormasyon han kakusog",
+  "No information": "Waray impormasyon",
+  "No area information": "Waray impormasyon han lugar",
+  "Expiration time unknown": "Waray hibabaroan nga oras han kataposan",
+  "Guidance:": "Panugyan:",
+  "alerts": "mga alert",
+  "Ozone": "Ozone",
+  "Source": "Ginkuhaan",
+  "December 26, 2026": "Disyembre 26, 2026"
 };
 export default phrases;

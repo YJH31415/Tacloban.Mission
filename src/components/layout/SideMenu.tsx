@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {ArrowRight,X,Settings} from 'lucide-react';
 import {menus,type Page} from '../../app/navigation';
-import {navigationLabel,translate as t} from '../../i18n';
-type Props={page:Page;onNavigate:(page:Page)=>void;onClose:()=>void;siteLanguage:'ko'|'en'|'waray'};
+import {navigationLabel,translate as t,type SiteLanguage} from '../../i18n';
+type Props={page:Page;onNavigate:(page:Page)=>void;onClose:()=>void;siteLanguage:SiteLanguage};
 const EXIT_DURATION=380;
 export default function SideMenu({page,onNavigate,onClose,siteLanguage}:Props){
   const [closing,setClosing]=useState(false);
