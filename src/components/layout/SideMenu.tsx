@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {ArrowRight,X,Settings} from 'lucide-react';
 import {menus,type Page} from '../../app/navigation';
-import {translatePair} from '../../i18n';
-type Props={page:Page;onNavigate:(page:Page)=>void;onClose:()=>void;siteLanguage:'ko'|'en'|'waray'};
+import {translatePair,type SiteLanguage} from '../../i18n';
+type Props={page:Page;onNavigate:(page:Page)=>void;onClose:()=>void;siteLanguage:SiteLanguage};
 const EXIT_DURATION=380;
 const englishLabels:Record<Page,string>={emergency:'Emergency contacts',home:'Home',weather:'Weather',notices:'Notices',details:'Mission details',apply:'Application',flight:'Flight information',about:'About Tacloban',schedule:'Schedule',packing:'Packing list',language:'Learn languages',qa:'Q&A',gallery:'Mission gallery',music:'CCM playlist',admin:'Admin',settings:'Settings'};
 export default function SideMenu({page,onNavigate,onClose,siteLanguage}:Props){
