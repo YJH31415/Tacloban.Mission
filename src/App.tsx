@@ -17,9 +17,10 @@ import WeatherPage from './components/WeatherPage';
 type Theme='tropical'|'ocean'|'youth'|'pastel';
 type DisplayMode='light'|'dark'|'system';
 import {translatePair,type SiteLanguage} from './i18n';
-const noticeDateLabel=(start:string,end:string,language:SiteLanguage)=>{const locale=language==='ko'?'ko-KR':'en-US';const fmt=(value:string)=>{const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(locale,{year:'numeric',month:'long',day:'numeric',weekday:language==='ko'?'short':'short'})};return start===end?fmt(start):fmt(start)+' – '+fmt(end)};
+const noticeWeekday=(date:Date,language:SiteLanguage)=>language==='ko'?date.toLocaleDateString('ko-KR',{weekday:'short'}):language==='waray'?['Dom','Lun','Mar','Miy','Huw','Biy','Sab'][date.getDay()]:date.toLocaleDateString('en-US',{weekday:'short'});
+const noticeDateLabel=(start:string,end:string,language:SiteLanguage)=>{const fmt=(value:string)=>{const [y,m,d]=value.split('-').map(Number),date=new Date(y,m-1,d);const base=date.toLocaleDateString(language==='ko'?'ko-KR':'en-US',{year:'numeric',month:'long',day:'numeric'});return language==='ko'?base+' ('+noticeWeekday(date,language)+')':base+' ('+noticeWeekday(date,language)+')'};return start===end?fmt(start):fmt(start)+' – '+fmt(end)};
 const noticeTimeLabel=(start:string,end:string,daily:boolean,language:SiteLanguage)=>{const prefix=daily?translatePair(language,'매일 ','Daily '):'';return prefix+start+' – '+end};
-const noticeDateTimeLabel=(dateA:string,timeA:string,dateB:string,timeB:string,language:SiteLanguage)=>{const fmt=(value:string)=>{const [y,m,d]=value.split('-').map(Number);const day=new Date(y,m-1,d).toLocaleDateString(language==='ko'?'ko-KR':'en-US',{weekday:'short'});return value.replace(/-/g,'.')+' ('+day+')'};return fmt(dateA)+' '+timeA+' – '+fmt(dateB)+' '+timeB};
+const noticeDateTimeLabel=(dateA:string,timeA:string,dateB:string,timeB:string,language:SiteLanguage)=>{const fmt=(value:string)=>{const [y,m,d]=value.split('-').map(Number),date=new Date(y,m-1,d);return value.replace(/-/g,'.')+' ('+noticeWeekday(date,language)+')'};return fmt(dateA)+' '+timeA+' – '+fmt(dateB)+' '+timeB};
 const colors:Record<Theme,string[]>={tropical:['#2A5A3B','#5B8C5A','#F4B41A','#F9F7F1'],ocean:['#1b4965','#62b6cb','#fe6d73','#eef5db'],youth:['#ffb703','#fb8500','#023047','#fafafa'],pastel:['#ffb7b2','#e0c3fc','#ffd1dc','#fff9f9']};
 
 const updateHistory=[
