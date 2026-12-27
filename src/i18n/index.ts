@@ -159,7 +159,7 @@ const en: Record<string,string> = {
   "홈 화면에 표시되는 중요 공지 팝업의 동작을 설정합니다.": "Configure how important announcement popups behave on the home screen.",
   "팝업 움직임 효과": "Popup motion",
   "팝업이 화면 안에서 움직이고 서로 부딪히는 효과를 켜거나 끕니다.": "Enable or disable popup movement and collision effects.",
-  "켜짐: 팝업이 움직이고 드래그할 수 있습니다.": "On: popups move and can be dragged.",
+  "켜짐: 팝업이 움직이고 드래그할 수 있습니다.": "On: Popups move around the screen and can be dragged.",
   "꺼짐: 팝업은 오른쪽 아래에 고정되며 겹치지 않게 쌓입니다.": "Off: popups stay fixed at the bottom-right and stack without overlapping.",
   "화면 모드와 사이트 테마를 설정합니다.": "Choose a display mode and color theme.",
   "화면 모드": "Appearance",
@@ -339,7 +339,11 @@ const en: Record<string,string> = {
   "차오르는 초승달": "Waxing crescent",
   "차오르는 볼록달": "Waxing gibbous",
   "기우는 그믐달": "Waning crescent",
-  "기우는 볼록달": "Waning gibbous"
+  "기우는 볼록달": "Waning gibbous",
+  "긴급": "Emergency",
+  "About 타클로반": "About Tacloban",
+  "메뉴 닫기": "Close menu",
+  "현재 위치 사용 시 브라우저의 위치 권한이 필요합니다. 위치 정보는 이 기기의 브라우저에만 저장됩니다.": "Browser permission is required to use your current location. Location data is stored only in this browser on this device."
 }
 const waray: Record<string,string> = {
   "대한민국 원화": "Won han Korea",
@@ -680,10 +684,11 @@ const waray: Record<string,string> = {
   "파일 이름": "Ngaran han file",
   "생성 중…": "Ginhihimo…",
   "저장하기": "Tipigi",
-  "Working…": "Nagaandar…",
-  "Delete offline data": "Pahiraa an offline nga datos",
-  "Offline data deleted": "Napara na an offline nga datos",
-  "Learn local languages": "Pag-aram hin mga pulong ha lokal nga pinulongan"
+  "긴급": "Emerhensya",
+  "About 타클로반": "Mahitungod han Tacloban",
+  "메뉴 닫기": "Sirad-i an menu",
+  "현재 위치 사용 시 브라우저의 위치 권한이 필요합니다. 위치 정보는 이 기기의 브라우저에만 저장됩니다.": "Kinahanglan an pagtugot han browser basi magamit an imo lokasyon. An datos han lokasyon matitipigan la hini nga browser ha hini nga aparato.",
+  "켜짐: 팝업이 움직이고 드래그할 수 있습니다.": "On: Nagkikiwa an mga popup ha screen ngan mahimo ito iguyod."
 };
 
 export function translate(language: SiteLanguage, koreanSource: string, englishFallback?: string): string {
