@@ -1,6 +1,6 @@
 import {useEffect,useRef} from 'react';
 
-type Props={sunX:number;sunY:number;sunVisible:boolean;cloud:number;wind:number;windX:number;windY:number;layer:'clouds'|'surface';wave:number;wavePeriod:number;rain:boolean;storm:boolean;daylight:number;twilight:number;};
+type Props={sunX:number;sunY:number;sunVisible:boolean;moonX:number;moonY:number;moonVisible:boolean;moonIllumination:number;cloud:number;wind:number;windX:number;windY:number;layer:'clouds'|'surface';wave:number;wavePeriod:number;rain:boolean;storm:boolean;daylight:number;twilight:number;};
 
 const vertex=`#version 300 es
 in vec2 position;
@@ -16,6 +16,9 @@ uniform vec2 resolution;
 uniform float time;
 uniform vec2 sunPos;
 uniform float sunVisible;
+uniform vec2 moonPos;
+uniform float moonVisible;
+uniform float moonIllumination;
 uniform float cloudCover;
 uniform float windSpeed;
 uniform float windX;
@@ -84,6 +87,14 @@ void main(){
    waterCol*=1.-shadowStrength;
    vec3 reflectionTint=mix(vec3(.72,.82,1.),vec3(1.,.34,.16),twilight);
    waterCol+=reflectionTint*(spec*.8+glitter*.42)*sunVisible;
+   // Lunar reflection follows the same normal/view/reflection model as sunlight, with independent lunar inputs.
+   vec3 moonDir=normalize(vec3((moonPos.x-p.x)*1.5,(.5-moonPos.y)*1.4,.7));
+   float moonSpec=pow(max(dot(reflect(-moonDir,normal),viewDir),0.),mix(90.,18.,waveHeight));
+   float moonGlitter=pow(max(0.,dot(normal,moonDir)),mix(55.,12.,waveHeight))*hash(floor(q*vec2(210.,420.)+t*2.37));
+   float moonCloud=cloudDensityAt(vec2(p.x+(moonPos.x-.5)*(.72-p.y)*.75,.68+(moonPos.y-.5)*.10),t);
+   float moonReflectionVisibility=moonVisible*(1.-moonCloud*.72)*moonIllumination;
+   vec3 moonTint=mix(vec3(.62,.68,.82),vec3(.92,.84,.66),.58);
+   waterCol+=moonTint*(moonSpec*.8+moonGlitter*.42)*moonReflectionVisibility*.22;
    waterCol=mix(waterCol,waterCol*vec3(.66,.73,.88),1.-daylight*.78);
    float a=.22+waveHeight*.22+foam*.08;
    col=mix(waterCol,col,alpha);alpha=max(alpha,a);
@@ -108,10 +119,10 @@ void main(){
 }
 `;
 
-export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight}:Props){
+export default function WeatherShader({sunX,sunY,sunVisible,moonX,moonY,moonVisible,moonIllumination,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight}:Props){
  const ref=useRef<HTMLCanvasElement>(null);
- const latest=useRef({sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight});
- useEffect(()=>{latest.current={sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight};},[sunX,sunY,sunVisible,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight]);
+ const latest=useRef({sunX,sunY,sunVisible,moonX,moonY,moonVisible,moonIllumination,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight});
+ useEffect(()=>{latest.current={sunX,sunY,sunVisible,moonX,moonY,moonVisible,moonIllumination,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight};},[sunX,sunY,sunVisible,moonX,moonY,moonVisible,moonIllumination,cloud,wind,windX,windY,layer,wave,wavePeriod,rain,storm,daylight,twilight]);
  useEffect(()=>{
   const canvas=ref.current;if(!canvas)return;
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
@@ -123,12 +134,12 @@ export default function WeatherShader({sunX,sunY,sunVisible,cloud,wind,windX,win
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.useProgram(program);const pos=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
   const u=(n:string)=>gl.getUniformLocation(program,n);
-  const uniforms={resolution:u('resolution'),time:u('time'),sunPos:u('sunPos'),sunVisible:u('sunVisible'),cloudCover:u('cloudCover'),windSpeed:u('windSpeed'),windX:u('windX'),windY:u('windY'),layerMode:u('layerMode'),waveHeight:u('waveHeight'),wavePeriod:u('wavePeriod'),rain:u('rain'),storm:u('storm'),daylight:u('daylight'),twilight:u('twilight')};
+  const uniforms={resolution:u('resolution'),time:u('time'),sunPos:u('sunPos'),sunVisible:u('sunVisible'),moonPos:u('moonPos'),moonVisible:u('moonVisible'),moonIllumination:u('moonIllumination'),cloudCover:u('cloudCover'),windSpeed:u('windSpeed'),windX:u('windX'),windY:u('windY'),layerMode:u('layerMode'),waveHeight:u('waveHeight'),wavePeriod:u('wavePeriod'),rain:u('rain'),storm:u('storm'),daylight:u('daylight'),twilight:u('twilight')};
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   let raf=0,start=performance.now(),width=0,height=0,visible=true;
   const resize=()=>{const r=canvas.getBoundingClientRect(),dpr=Math.min(1.25,window.devicePixelRatio||1);width=Math.max(1,Math.floor(r.width*dpr));height=Math.max(1,Math.floor(r.height*dpr));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);}};
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
-  const draw=(now:number)=>{if(!visible){raf=requestAnimationFrame(draw);return;}const v=latest.current;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(uniforms.resolution,width,height);gl.uniform1f(uniforms.time,(now-start)/1000);gl.uniform2f(uniforms.sunPos,v.sunX/100,1-v.sunY/100);gl.uniform1f(uniforms.sunVisible,v.sunVisible?1:0);gl.uniform1f(uniforms.cloudCover,v.cloud/100);gl.uniform1f(uniforms.windSpeed,v.wind);gl.uniform1f(uniforms.windX,v.windX);gl.uniform1f(uniforms.windY,v.windY);gl.uniform1f(uniforms.layerMode,v.layer==='clouds'?0:1);gl.uniform1f(uniforms.waveHeight,Math.min(1,v.wave/3));gl.uniform1f(uniforms.wavePeriod,v.wavePeriod);gl.uniform1f(uniforms.rain,v.rain?1:0);gl.uniform1f(uniforms.storm,v.storm?1:0);gl.uniform1f(uniforms.daylight,v.daylight);gl.uniform1f(uniforms.twilight,v.twilight);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);raf=requestAnimationFrame(draw);};
+  const draw=(now:number)=>{if(!visible){raf=requestAnimationFrame(draw);return;}const v=latest.current;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(uniforms.resolution,width,height);gl.uniform1f(uniforms.time,(now-start)/1000);gl.uniform2f(uniforms.sunPos,v.sunX/100,1-v.sunY/100);gl.uniform1f(uniforms.sunVisible,v.sunVisible?1:0);gl.uniform2f(uniforms.moonPos,v.moonX/100,1-v.moonY/100);gl.uniform1f(uniforms.moonVisible,v.moonVisible?1:0);gl.uniform1f(uniforms.moonIllumination,v.moonIllumination);gl.uniform1f(uniforms.cloudCover,v.cloud/100);gl.uniform1f(uniforms.windSpeed,v.wind);gl.uniform1f(uniforms.windX,v.windX);gl.uniform1f(uniforms.windY,v.windY);gl.uniform1f(uniforms.layerMode,v.layer==='clouds'?0:1);gl.uniform1f(uniforms.waveHeight,Math.min(1,v.wave/3));gl.uniform1f(uniforms.wavePeriod,v.wavePeriod);gl.uniform1f(uniforms.rain,v.rain?1:0);gl.uniform1f(uniforms.storm,v.storm?1:0);gl.uniform1f(uniforms.daylight,v.daylight);gl.uniform1f(uniforms.twilight,v.twilight);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);raf=requestAnimationFrame(draw);};
   const io=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??true;});io.observe(canvas);
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(draw);else{visible=true;draw(start);}
   return()=>{cancelAnimationFrame(raf);observer.disconnect();io.disconnect();gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);};
