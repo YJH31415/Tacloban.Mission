@@ -18,9 +18,11 @@ import {translate} from './i18n';
 type Theme='tropical'|'ocean'|'youth'|'pastel';
 type DisplayMode='light'|'dark'|'system';
 type SiteLanguage='ko'|'en'|'waray';
-const noticeDateLabel=(start:string,end:string,language:SiteLanguage)=>{const locale=language==='ko'?'ko-KR':'en-US';const fmt=(value:string)=>{const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(locale,{year:'numeric',month:'long',day:'numeric',weekday:language==='ko'?'short':'short'})};return start===end?fmt(start):fmt(start)+' – '+fmt(end)};
-const noticeTimeLabel=(start:string,end:string,daily:boolean,language:SiteLanguage)=>{const prefix=daily?(language==='ko'?'매일 ':'Daily '):'';return prefix+start+' – '+end};
-const noticeDateTimeLabel=(dateA:string,timeA:string,dateB:string,timeB:string,language:SiteLanguage)=>{const fmt=(value:string)=>{const [y,m,d]=value.split('-').map(Number);const day=new Date(y,m-1,d).toLocaleDateString(language==='ko'?'ko-KR':'en-US',{weekday:'short'});return value.replace(/-/g,'.')+' ('+day+')'};return fmt(dateA)+' '+timeA+' – '+fmt(dateB)+' '+timeB};
+const warayMonths=['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Setyembre','Oktubre','Nobyembre','Disyembre'];
+const warayWeekdays=['Dominggo','Lunes','Martes','Miyerkules','Huwebes','Biyernes','Sabado'];
+const noticeDateLabel=(start:string,end:string,language:SiteLanguage)=>{const fmt=(value:string)=>{const [y,m,d]=value.split('-').map(Number);const date=new Date(y,m-1,d);if(language==='waray')return `${d} ${warayMonths[m-1]} ${y} (${warayWeekdays[date.getDay()]})`;return date.toLocaleDateString(language==='ko'?'ko-KR':'en-US',{year:'numeric',month:'long',day:'numeric',weekday:'short'})};return start===end?fmt(start):fmt(start)+' – '+fmt(end)};
+const noticeTimeLabel=(start:string,end:string,daily:boolean,language:SiteLanguage)=>{const prefix=daily?translate(language,'매일 ','Daily '):'';return prefix+start+' – '+end};
+const noticeDateTimeLabel=(dateA:string,timeA:string,dateB:string,timeB:string,language:SiteLanguage)=>{const fmt=(value:string)=>{const [y,m,d]=value.split('-').map(Number);const day=new Date(y,m-1,d);return value.replace(/-/g,'.')+' ('+(language==='waray'?warayWeekdays[day.getDay()]:day.toLocaleDateString(language==='ko'?'ko-KR':'en-US',{weekday:'short'}))+')'};return fmt(dateA)+' '+timeA+' – '+fmt(dateB)+' '+timeB};
 const colors:Record<Theme,string[]>={tropical:['#2A5A3B','#5B8C5A','#F4B41A','#F9F7F1'],ocean:['#1b4965','#62b6cb','#fe6d73','#eef5db'],youth:['#ffb703','#fb8500','#023047','#fafafa'],pastel:['#ffb7b2','#e0c3fc','#ffd1dc','#fff9f9']};
 
 const updateHistory=[
