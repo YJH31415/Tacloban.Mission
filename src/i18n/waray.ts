@@ -463,6 +463,7 @@ const waray: Record<string,string> = {
   "Data: Open-Meteo · ": "Datos: Open-Meteo · ",
   "Stopover ": "Transit ",
   "Solar altitude": "Kahitaas han adlaw",
-  "Moon": "Bulan"
+  "Moon": "Bulan",
+  " updates": " nga update"
 };
 export default waray;
