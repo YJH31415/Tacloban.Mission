@@ -463,6 +463,7 @@ const phrases:Record<string,string>={
   "Marine forecast": "Tagna han kahimtang ha dagat",
   "Visayas regional forecast": "Tagna han rehiyon han Visayas",
   "Source: PAGASA public CAP feed. Alerts may be absent if no alert is received or the feed is unavailable.": "Ginkuhaan: Publiko nga CAP feed han PAGASA. Mahimo nga waray alert kon waray nakarawat o diri magamit an feed.",
-  "Wind": "Hangin"
+  "Wind": "Hangin",
+  "Select both a start and end time.": "Pilia an oras han pagtikang ngan pagtapos."
 };
 export default phrases;
