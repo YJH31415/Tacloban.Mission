@@ -354,7 +354,8 @@ const en: Record<string,string> = {
   "주기 ": "Period ",
   "너울 높이 ": "Swell height ",
   "기상특보": "Weather alert",
-  "심각도 정보 없음": "Severity unavailable"
+  "심각도 정보 없음": "Severity unavailable",
+  "매일 ": "Daily "
 }
 const waray: Record<string,string> = {
   "대한민국 원화": "Won han Korea",
@@ -710,7 +711,8 @@ const waray: Record<string,string> = {
   "주기 ": "Panahon ",
   "너울 높이 ": "Kahitaas han dagku nga balod ",
   "기상특보": "Alerto han panahon",
-  "심각도 정보 없음": "Waray impormasyon han kakusog han peligro"
+  "심각도 정보 없음": "Waray impormasyon han kakusog han peligro",
+  "매일 ": "Adlaw-adlaw "
 };
 
 export function translate(language: SiteLanguage, koreanSource: string, englishFallback?: string): string {
