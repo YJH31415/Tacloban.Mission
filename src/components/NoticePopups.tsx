@@ -2,8 +2,9 @@ import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import {Bell,ExternalLink,X,MapPin,CalendarDays,Clock} from 'lucide-react';
 import type {NoticeItem} from '../admin/content';
+import {translatePair,type SiteLanguage} from '../i18n';
 
-type SiteLanguage='ko'|'en'|'waray';
+
 type Props={notices:NoticeItem[];siteLanguage:SiteLanguage;enabled:boolean;motionEnabled:boolean;onOpenNotice:(id:string)=>void};
 type Body={id:string;x:number;y:number;vx:number;vy:number;width:number;height:number;dragging:boolean;lastX:number;lastY:number;lastTime:number};
 const HIDDEN_KEY='tm-notice-popups-hidden';
@@ -21,9 +22,7 @@ export default function NoticePopups({notices,siteLanguage,enabled,motionEnabled
  const cards=useRef(new Map<string,HTMLElement>());
  const frame=useRef<number|null>(null);
  const openRef=useRef(onOpenNotice);
- const text=siteLanguage==='ko'?{tag:'중요 공지',open:'공지사항 확인',hide:'다시 보지 않기',close:'닫기',date:(d:string)=>new Date(d).toLocaleDateString('ko-KR')}:
- siteLanguage==='waray'?{tag:'Importante nga pahibaro',open:'Kitaa an pahibaro',hide:'Ayaw na ipakita',close:'Sirad-i',date:(d:string)=>formatDate(d)}:
- {tag:'Important notice',open:'View announcement',hide:'Don’t show again',close:'Dismiss',date:(d:string)=>formatDate(d)};
+ const text={tag:translatePair(siteLanguage,'중요 공지','Important notice'),open:translatePair(siteLanguage,'공지사항 확인','View announcement'),hide:translatePair(siteLanguage,'다시 보지 않기','Don’t show again'),close:translatePair(siteLanguage,'닫기','Dismiss'),date:(d:string)=>formatDate(d)};
  useEffect(()=>{openRef.current=onOpenNotice},[onOpenNotice]);
  const formatDate=(value:string)=>{const [y,m,d]=value.slice(0,10).split('-').map(Number);const date=new Date(y,m-1,d);const weekday=siteLanguage==='ko'?['일','월','화','수','목','금','토'][date.getDay()]:siteLanguage==='waray'?['Dom','Lun','Mar','Miy','Huw','Biy','Sab'][date.getDay()]:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()];return date.toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US',{year:'numeric',month:'short',day:'numeric'})+' ('+weekday+')'};
  const active=enabled?notices.filter(n=>n.published&&n.important&&!permanentlyHidden.includes(n.id)&&!sessionDismissed.includes(n.id)):[];
