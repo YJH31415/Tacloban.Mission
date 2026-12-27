@@ -333,7 +333,13 @@ const en: Record<string,string> = {
   "고도": "Altitude",
   "조명": "Illumination",
   "최고 기온": "High",
-  "최저 기온": "Low"
+  "최저 기온": "Low",
+  "삭": "New moon",
+  "보름달": "Full moon",
+  "차오르는 초승달": "Waxing crescent",
+  "차오르는 볼록달": "Waxing gibbous",
+  "기우는 그믐달": "Waning crescent",
+  "기우는 볼록달": "Waning gibbous"
 }
 const waray: Record<string,string> = {
   "대한민국 원화": "Won han Korea",
@@ -589,7 +595,13 @@ const waray: Record<string,string> = {
   "고도": "Kahitaas",
   "조명": "Kasanag",
   "최고 기온": "Pinakahitaas nga temperatura",
-  "최저 기온": "Pinakubos nga temperatura"
+  "최저 기온": "Pinakubos nga temperatura",
+  "삭": "Bag-o nga bulan",
+  "보름달": "Kabilugan nga bulan",
+  "차오르는 초승달": "Nagtitikadako nga gasuklay nga bulan",
+  "차오르는 볼록달": "Nagtitikadako nga haros bug-os nga bulan",
+  "기우는 그믐달": "Nagtitikagutiay nga gasuklay nga bulan",
+  "기우는 볼록달": "Nagtitikagutiay nga haros bug-os nga bulan"
 };
 
 export function translate(language: SiteLanguage, koreanSource: string, englishFallback?: string): string {
