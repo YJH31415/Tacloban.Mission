@@ -1,0 +1,11 @@
+import ko from './ko';
+import en from './en';
+import waray from './waray';
+export type SiteLanguage='ko'|'en'|'waray';
+export type PageKey='emergency'|'home'|'weather'|'notices'|'details'|'apply'|'flight'|'about'|'schedule'|'packing'|'language'|'qa'|'gallery'|'music'|'admin'|'settings';
+const navigation:Record<SiteLanguage,Record<PageKey,string>>={ko:{"emergency":"비상 연락망","home":"홈으로","weather":"날씨","notices":"공지사항","details":"자세히 보기","apply":"신청 안내","flight":"비행 정보","about":"About 타클로반","schedule":"일정","packing":"준비물","language":"언어 배우기","qa":"Q&A","gallery":"선교 갤러리","music":"CCM 플레이리스트","admin":"관리자","settings":"설정"},en:{"emergency":"Emergency contacts","home":"Home","weather":"Weather","notices":"Notices","details":"Mission details","apply":"Application","flight":"Flight information","about":"About Tacloban","schedule":"Schedule","packing":"Packing list","language":"Learn languages","qa":"Q&A","gallery":"Mission gallery","music":"CCM playlist","admin":"Admin","settings":"Settings"},waray:{"emergency":"Mga kontak ha emerhensya","home":"Balay","weather":"Panahon","notices":"Mga pahibaro","details":"Detalye han misyon","apply":"Aplikasyon","flight":"Impormasyon han biyahe","about":"Mahitungod han Tacloban","schedule":"Eskedyul","packing":"Mga kinahanglan dad-on","language":"Pag-aram hin pinulongan","qa":"Mga pakiana","gallery":"Mga retrato han misyon","music":"Mga kanta han pagdayaw","admin":"Administrador","settings":"Mga setting"}};
+export function translate(language:SiteLanguage,korean:string,english:string):string{if(language==='ko')return ko[english]??korean;if(language==='waray')return waray[english]??english;return en[english]??english;}
+export function navigationLabel(language:SiteLanguage,page:PageKey):string{return navigation[language][page]??navigation.en[page]??page;}
+export function localeFor(language:SiteLanguage):string{return language==='ko'?'ko-KR':language==='waray'?'en-PH':'en-US';}
+export function weekdayLabels(language:SiteLanguage):string[]{return language==='ko'?['일','월','화','수','목','금','토']:language==='waray'?['Dom','Lun','Mar','Miy','Huw','Biy','Sab']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];}
+export function itemCount(language:SiteLanguage,count:number):string{return language==='ko'?count+'개 항목':language==='waray'?count+' nga item':count+' items';}
