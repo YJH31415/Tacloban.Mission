@@ -42,7 +42,7 @@ function moonPosition(loc:Loc,date=new Date()){
  const illumination=(1-Math.cos(elong))/2,phaseAngle=elong*deg,waxing=norm(moon.lon-sun.lon)<180;
  const brightPA=Math.atan2(Math.cos(sun.dec)*Math.sin(dRA),Math.sin(sun.dec)*Math.cos(moon.dec)-Math.cos(sun.dec)*Math.sin(moon.dec)*Math.cos(dRA));
  const q=Math.atan2(Math.sin(H),Math.tan(lat)*Math.cos(topDec)-Math.sin(topDec)*Math.cos(H)),rotation=(brightPA-q)*deg-90;
- const northTransit=moon.dec*deg>loc.lat,x=northTransit?((az-270+360)%360)/180*100:(az-90)/180*100,visible=alt>0,y=47.5-Math.sin(Math.max(0,alt)*rad)*43;
+ const northSky=az<=90||az>=270,x=northSky?((az-270+360)%360)/180*100:(az-90)/180*100,visible=alt>0,y=47.5-Math.sin(Math.max(0,alt)*rad)*43;
  const phaseName=illumination<.015?'삭':illumination>.985?'보름달':waxing?(illumination<.5?'차오르는 초승달':'차오르는 볼록달'):(illumination<.5?'기우는 그믐달':'기우는 볼록달');
  return{alt,az,x:Math.max(0,Math.min(100,x)),y,visible,illumination,waxing,rotation,phaseName,phaseAngle};
 }
