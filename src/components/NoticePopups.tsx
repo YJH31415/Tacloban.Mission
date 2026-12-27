@@ -2,9 +2,8 @@ import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import {Bell,ExternalLink,X,MapPin,CalendarDays,Clock} from 'lucide-react';
 import type {NoticeItem} from '../admin/content';
-import {translatePair,localeFor} from '../i18n';
+import {translatePair,localeFor,type SiteLanguage} from '../i18n';
 
-type SiteLanguage='ko'|'en'|'waray';
 type Props={notices:NoticeItem[];siteLanguage:SiteLanguage;enabled:boolean;motionEnabled:boolean;onOpenNotice:(id:string)=>void};
 type Body={id:string;x:number;y:number;vx:number;vy:number;width:number;height:number;dragging:boolean;lastX:number;lastY:number;lastTime:number};
 const HIDDEN_KEY='tm-notice-popups-hidden';
