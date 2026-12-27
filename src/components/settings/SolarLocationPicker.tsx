@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import {MapPin,LocateFixed,Search,Check} from 'lucide-react';
 import maplibregl from 'maplibre-gl';
-import {translatePair} from '../../i18n';
+import {translatePair,type SiteLanguage} from '../../i18n';
 type SolarLocation={lat:number;lon:number;name:string};
 const DEFAULT:SolarLocation={lat:11.244,lon:125.003,name:'Tacloban, Philippines'};
 const read=():SolarLocation=>{try{const v=JSON.parse(localStorage.getItem('tm-solar-location')||'null');if(v&&Number.isFinite(v.lat)&&Number.isFinite(v.lon)&&v.lat>=-90&&v.lat<=90&&v.lon>=-180&&v.lon<=180)return v}catch{}return DEFAULT};
-export default function SolarLocationPicker({siteLanguage,storageKey='tm-solar-location'}:{siteLanguage:'ko'|'en'|'waray';storageKey?:string}){
+export default function SolarLocationPicker({siteLanguage,storageKey='tm-solar-location'}:{siteLanguage:SiteLanguage;storageKey?:string}){
  const tr=(k:string,e:string)=>translatePair(siteLanguage,k,e);
  const initial=(()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||'null');if(v&&Number.isFinite(v.lat)&&Number.isFinite(v.lon))return v as SolarLocation}catch{}return DEFAULT})(); const [selected,setSelected]=useState<SolarLocation>(initial),[query,setQuery]=useState(''),[lat,setLat]=useState(String(initial.lat)),[lon,setLon]=useState(String(initial.lon)),[results,setResults]=useState<SolarLocation[]>([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const mapEl=useRef<HTMLDivElement|null>(null),mapRef=useRef<maplibregl.Map|null>(null),markerRef=useRef<maplibregl.Marker|null>(null);
