@@ -299,6 +299,13 @@ const data: Record<string, string> = {
   "Latest refresh": "Kataposan nga pag-refresh",
   "Loading": "Ginkukuha…",
   "Refresh": "I-refresh",
-  "Weather request failed. Cached information is retained.": "Napakyas an pagkuha han panahon. Gintipigan an daan nga impormasyon."
+  "Weather request failed. Cached information is retained.": "Napakyas an pagkuha han panahon. Gintipigan an daan nga impormasyon.",
+  "Sun": "Dom",
+  "Mon": "Lun",
+  "Tue": "Mar",
+  "Wed": "Miy",
+  "Thu": "Huw",
+  "Fri": "Biy",
+  "Sat": "Sab"
 };
 export default data;
