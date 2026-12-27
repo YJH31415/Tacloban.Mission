@@ -14,10 +14,10 @@ import AdminPanel from './admin/AdminPanel';
 import {loadContent,type SiteContent} from './admin/content';
 import MediaAsset from './admin/MediaAsset';
 import WeatherPage from './components/WeatherPage';
-import {translate} from './i18n';
+import {translate,type SiteLanguage} from './i18n';
 type Theme='tropical'|'ocean'|'youth'|'pastel';
 type DisplayMode='light'|'dark'|'system';
-type SiteLanguage='ko'|'en'|'waray';
+
 const warayMonths=['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Setyembre','Oktubre','Nobyembre','Disyembre'];
 const warayWeekdays=['Dominggo','Lunes','Martes','Miyerkules','Huwebes','Biyernes','Sabado'];
 const noticeDateLabel=(start:string,end:string,language:SiteLanguage)=>{const fmt=(value:string)=>{const [y,m,d]=value.split('-').map(Number);const date=new Date(y,m-1,d);if(language==='waray')return `${d} ${warayMonths[m-1]} ${y} (${warayWeekdays[date.getDay()]})`;return date.toLocaleDateString(language==='ko'?'ko-KR':'en-US',{year:'numeric',month:'long',day:'numeric',weekday:'short'})};return start===end?fmt(start):fmt(start)+' – '+fmt(end)};
