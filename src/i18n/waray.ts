@@ -458,6 +458,9 @@ const waray: Record<string,string> = {
   "Using current location requires browser permission. Location is stored only in this browser on this device.": "Kinahanglan hin permiso han browser basi gamiton an yana nga lokasyon. Natitipigan la an lokasyon hini nga browser ngan aparato.",
   "items": "nga item",
   "Altitude": "Kahitaas",
-  "Illumination": "Kahayag"
+  "Illumination": "Kahayag",
+  "alerts": "nga alerto",
+  "Data: Open-Meteo · ": "Datos: Open-Meteo · ",
+  "Stopover ": "Transit "
 };
 export default waray;
