@@ -763,7 +763,6 @@ const es419: Record<string,string> = {...esES,
 "탑승권":"Pase de abordar",
 "돌아오는 항공편":"Vuelo de regreso",
 "매일 ":"Cada día "
-}
 };
 
 export function translate(language: SiteLanguage, koreanSource: string, englishFallback?: string): string {
