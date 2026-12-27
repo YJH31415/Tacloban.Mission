@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import {Bell,ExternalLink,X,MapPin,CalendarDays,Clock} from 'lucide-react';
 import type {NoticeItem} from '../admin/content';
+import {translate} from '../i18n';
 
 type SiteLanguage='ko'|'en'|'waray';
 type Props={notices:NoticeItem[];siteLanguage:SiteLanguage;enabled:boolean;motionEnabled:boolean;onOpenNotice:(id:string)=>void};
@@ -21,9 +22,7 @@ export default function NoticePopups({notices,siteLanguage,enabled,motionEnabled
  const cards=useRef(new Map<string,HTMLElement>());
  const frame=useRef<number|null>(null);
  const openRef=useRef(onOpenNotice);
- const text=siteLanguage==='ko'?{tag:'중요 공지',open:'공지사항 확인',hide:'다시 보지 않기',close:'닫기',date:(d:string)=>new Date(d).toLocaleDateString('ko-KR')}:
- siteLanguage==='waray'?{tag:'Importante nga pahibaro',open:'Kitaa an pahibaro',hide:'Ayaw na ipakita',close:'Sirad-i',date:(d:string)=>formatDate(d)}:
- {tag:'Important notice',open:'View announcement',hide:'Don’t show again',close:'Dismiss',date:(d:string)=>formatDate(d)};
+ const text={tag:translate(siteLanguage,'중요 공지','Important notice'),open:translate(siteLanguage,'공지사항 확인','View notice'),hide:translate(siteLanguage,'다시 보지 않기','Don’t show again'),close:translate(siteLanguage,'닫기','Close'),date:(d:string)=>formatDate(d)};
  useEffect(()=>{openRef.current=onOpenNotice},[onOpenNotice]);
  const formatDate=(value:string)=>{const [y,m,d]=value.slice(0,10).split('-').map(Number);const date=new Date(y,m-1,d);const weekday=siteLanguage==='ko'?['일','월','화','수','목','금','토'][date.getDay()]:siteLanguage==='waray'?['Dom','Lun','Mar','Miy','Huw','Biy','Sab'][date.getDay()]:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()];return date.toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US',{year:'numeric',month:'short',day:'numeric'})+' ('+weekday+')'};
  const active=enabled?notices.filter(n=>n.published&&n.important&&!permanentlyHidden.includes(n.id)&&!sessionDismissed.includes(n.id)):[];
@@ -170,7 +169,7 @@ export default function NoticePopups({notices,siteLanguage,enabled,motionEnabled
    <p>{notice.body.length>150?notice.body.slice(0,150)+'…':notice.body}</p>
    {notice.placeEnabled&&notice.place?.name&&<div className="notice-float-meta"><MapPin size={13}/><span>{notice.place.name}</span></div>}
    {notice.dateEnabled&&notice.timeEnabled&&notice.scheduleType!=='daily'&&notice.startDate&&notice.endDate&&notice.startTime&&notice.endTime?<div className="notice-float-meta"><CalendarDays size={13}/><span>{formatDate(notice.startDate)+' '+notice.startTime+' – '+formatDate(notice.endDate)+' '+notice.endTime}</span></div>:<>{notice.dateEnabled&&notice.startDate&&notice.endDate&&<div className="notice-float-meta"><CalendarDays size={13}/><span>{notice.startDate===notice.endDate?formatDate(notice.startDate):(new Date(notice.startDate+'T00:00:00').toLocaleDateString(siteLanguage==='ko'?'ko-KR':'en-US')+' – '+formatDate(notice.endDate))}</span></div>}
-   {notice.timeEnabled&&notice.startTime&&notice.endTime&&<div className="notice-float-meta"><Clock size={13}/><span>{(notice.scheduleType==='daily'?(siteLanguage==='ko'?'매일 ':'Daily '):'')+notice.startTime+' – '+notice.endTime}</span></div>}</>}
+   {notice.timeEnabled&&notice.startTime&&notice.endTime&&<div className="notice-float-meta"><Clock size={13}/><span>{(notice.scheduleType==='daily'?translate(siteLanguage,'매일 ','Daily '):'')+notice.startTime+' – '+notice.endTime}</span></div>}</>}
    <div className="notice-float-actions"><button type="button" className="notice-float-open" onPointerDown={e=>e.stopPropagation()} onClick={()=>openRef.current(notice.id)}>{text.open}<ExternalLink size={13}/></button><button type="button" className="notice-float-hide" onPointerDown={e=>e.stopPropagation()} onClick={()=>hideForever(notice.id)}>{text.hide}</button></div>
   </article>)}
  </div>;
