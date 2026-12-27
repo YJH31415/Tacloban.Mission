@@ -1,5 +1,5 @@
 import {Menu,Plane,Bell} from 'lucide-react';
 import type {Page} from '../../app/navigation';
-import {translatePair} from '../../i18n';
-type Props={onOpenMenu:()=>void;onNavigate:(page:Page)=>void;siteLanguage:'ko'|'en'|'waray';unreadCount:number};
+import {translatePair,type SiteLanguage} from '../../i18n';
+type Props={onOpenMenu:()=>void;onNavigate:(page:Page)=>void;siteLanguage:SiteLanguage;unreadCount:number};
 export default function Header({onOpenMenu,onNavigate,siteLanguage,unreadCount}:Props){return <header className="topbar"><div className="glass-nav solar-glass-surface"><span className="glass-nav__back" aria-hidden="true"/><button className="glass-icon" aria-label={translatePair(siteLanguage,'메뉴 열기','Open menu')} onClick={onOpenMenu}><Menu/></button><button type="button" className="glass-icon notification-button" aria-label={translatePair(siteLanguage,'공지사항','Notices')} onClick={()=>onNavigate('notices')}><Bell/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</button><button className="wordmark" onClick={()=>onNavigate('home')}>TM<span>·</span></button><button className="flight-link" onClick={()=>onNavigate('flight')}><Plane size={16}/> <span>{translatePair(siteLanguage,'비행 정보','Flights')}</span></button><span className="glass-nav__shine" aria-hidden="true"/></div></header>}
