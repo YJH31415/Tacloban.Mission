@@ -13,3 +13,13 @@ export function hasTranslation(language:SiteLanguage,key:string):boolean {
  return Object.prototype.hasOwnProperty.call(dictionaries[language],key);
 }
 export {ko,en,waray};
+
+const menuEnglish:Record<string,string>={
+ emergency:'Emergency contacts',home:'Home',weather:'Weather',notices:'Notices',
+ details:'Mission details',apply:'Application',flight:'Flight information',about:'About Tacloban',
+ schedule:'Schedule',packing:'Packing list',language:'Learn languages',qa:'Q&A',
+ gallery:'Mission gallery',music:'CCM playlist',admin:'Admin'
+};
+export function menuLabel(language:SiteLanguage,id:string,korean:string):string {
+ return translatePair(language,korean,menuEnglish[id]??korean);
+}
