@@ -346,7 +346,15 @@ const en: Record<string,string> = {
   "현재 위치 사용 시 브라우저의 위치 권한이 필요합니다. 위치 정보는 이 기기의 브라우저에만 저장됩니다.": "Browser permission is required to use your current location. Location data is stored only in this browser on this device.",
   "환전 정보": "Currency exchange",
   "기준 환율": "Reference rate",
-  "자료 출처": "Data source"
+  "자료 출처": "Data source",
+  "현재 강수량 ": "Current precipitation ",
+  "24시간 누적 ": "24-hour total ",
+  "파고 ": "Wave height ",
+  "파도 방향 ": "Wave direction ",
+  "주기 ": "Period ",
+  "너울 높이 ": "Swell height ",
+  "기상특보": "Weather alert",
+  "심각도 정보 없음": "Severity unavailable"
 }
 const waray: Record<string,string> = {
   "대한민국 원화": "Won han Korea",
@@ -694,7 +702,15 @@ const waray: Record<string,string> = {
   "켜짐: 팝업이 움직이고 드래그할 수 있습니다.": "On: Nagkikiwa an mga popup ha screen ngan mahimo ito iguyod.",
   "환전 정보": "Impormasyon han pagbaylo hin kwarta",
   "기준 환율": "Reference rate",
-  "자료 출처": "Ginkuhaan han datos"
+  "자료 출처": "Ginkuhaan han datos",
+  "현재 강수량 ": "Yana nga kadamo han uran ",
+  "24시간 누적 ": "Kabilogan ha sulod hin 24 oras ",
+  "파고 ": "Kahitaas han balod ",
+  "파도 방향 ": "Direksyon han balod ",
+  "주기 ": "Panahon ",
+  "너울 높이 ": "Kahitaas han dagku nga balod ",
+  "기상특보": "Alerto han panahon",
+  "심각도 정보 없음": "Waray impormasyon han kakusog han peligro"
 };
 
 export function translate(language: SiteLanguage, koreanSource: string, englishFallback?: string): string {
