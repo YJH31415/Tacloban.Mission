@@ -66,7 +66,7 @@ function Landscape({data,loc,siteLanguage}:{data:Data|null;loc:Loc;siteLanguage:
  <img className="weather-base-art" src={`${import.meta.env.BASE_URL}weather/tacloban-coast.svg`} alt="" draggable="false"/>
  <WeatherShader layer="surface" sunX={x} sunY={y} sunVisible={visible} moonX={moon.x} moonY={moon.y} moonVisible={moon.visible} moonIllumination={moon.illumination} cloud={cloud} wind={wind} windX={windX} windY={windY} wave={wave} wavePeriod={wavePeriod} rain={rain} storm={storm} daylight={daylight} twilight={twilight}/>
  <canvas ref={particles} className="weather-particles"/>{fog&&<div className="weather-fog-bank"/>}
- <div className="weather-landscape-info"><small>⌖ {loc.name}</small><strong>{data?Math.round(data.current.temperature_2m)+'°':'—°'}</strong><span>{data?label(c,siteLanguage):tr('날씨 정보 불러오는 중','Loading weather information')}</span></div>
+ <div className="weather-landscape-info"><small>⌖ {loc.name}</small><strong>{data?Math.round(data.current.temperature_2m)+'°':'—°'}</strong><span>{data?label(c,siteLanguage):translatePair(siteLanguage,'날씨 정보 불러오는 중','Loading weather information')}</span></div>
  <div className="weather-solar-info">{translatePair(siteLanguage,'태양 고도','Sun altitude')} {sun.alt.toFixed(1)}° · {translatePair(siteLanguage,'달','Moon')} {translate(siteLanguage,moon.phaseName)} · {translatePair(siteLanguage,'고도','altitude')} {moon.alt.toFixed(1)}° · {translatePair(siteLanguage,'조명','Illumination')} {(moon.illumination*100).toFixed(0)}%</div>
  </div>
 }
