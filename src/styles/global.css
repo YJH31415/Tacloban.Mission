@@ -742,3 +742,29 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
 .weather-moon svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:none;filter:drop-shadow(0 0 1px rgba(0,0,0,.12))}
 .weather-moon svg path{fill:#101522;opacity:var(--moon-shadow-opacity,.88)}
 @media(max-width:700px){.weather-moon{width:clamp(23px,5.2vw,38px)}.weather-moon-glow{width:clamp(60px,16vw,95px)}}
+
+/* Fixed full-viewport weather scene while forecast content scrolls */
+.weather-page{
+  position:relative;
+  isolation:isolate;
+  overflow:visible;
+  background:transparent;
+}
+.weather-page>.weather-landscape{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  max-width:none!important;
+  height:100vh!important;
+  height:100dvh!important;
+  margin:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+}
+.weather-page>:not(.weather-landscape){
+  position:relative;
+  z-index:1;
+}
