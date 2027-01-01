@@ -120,7 +120,7 @@ void main(){
    vec3 waterCol=deep+vec3(.015,.09,.08)*(ripple-.45)+vec3(.08,.14,.12)*foam;
    waterCol*=1.-shadowStrength;
    vec3 reflectionTint=mix(vec3(.72,.82,1.),vec3(1.,.34,.16),twilight);
-   waterCol+=reflectionTint*(spec*2.2+glitter*.42)*sunVisible;
+   waterCol+=reflectionTint*(spec+glitter*.42)*sunVisible;
    // Lunar reflection follows the same normal/view/reflection model as sunlight, with independent lunar inputs.
    vec3 moonDir=normalize(vec3((moonPos.x-p.x)*1.5,(.5-moonPos.y)*1.4,.7));
    float moonSpec=microfacetSpecular(normal,viewDir,moonDir,waterRoughness,.0204)*max(dot(normal,moonDir),0.);
@@ -128,7 +128,7 @@ void main(){
    float moonCloud=cloudDensityAt(vec2(p.x+(moonPos.x-.5)*(.72-p.y)*.75,.68+(moonPos.y-.5)*.10),t);
    float moonReflectionVisibility=moonVisible*(1.-moonCloud*.72)*moonIllumination;
    vec3 moonTint=mix(vec3(.62,.68,.82),vec3(.92,.84,.66),.58);
-   waterCol+=moonTint*(moonSpec*2.2+moonGlitter*.42)*moonReflectionVisibility*.22;
+   waterCol+=moonTint*(moonSpec+moonGlitter*.42)*moonReflectionVisibility*.22;
    waterCol=mix(waterCol,waterCol*vec3(.66,.73,.88),1.-daylight*.78);
    float a=.22+waveHeight*.22+foam*.08;
    col=mix(waterCol,col,alpha);alpha=max(alpha,a);
