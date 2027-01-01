@@ -8,7 +8,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: country-weather-alerts
+  group: pages
   cancel-in-progress: true
 jobs:
   refresh-and-deploy:
