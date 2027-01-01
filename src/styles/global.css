@@ -937,10 +937,6 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
     rgba(176,202,220,.20);
 }
 
-/* Night glass: cool moonlit edge highlights and deeper transparent body. */
-.weather-page:has(.weather-landscape) {
-  --glass-night:clamp(0, calc((8deg - var(--sun-altitude, 40deg)) / 20deg), 1);
-}
 html[data-display-mode="dark"] .weather-page{
   --glass-fill:rgba(16,35,48,.47);
   --glass-fill-strong:rgba(24,45,58,.52);
