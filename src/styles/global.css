@@ -784,6 +784,7 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
   /* Schlick-inspired edge response; a visual proxy, not a solved Fresnel angle. */
   --glass-fresnel:clamp(.10,calc(.10 + var(--sun-alpha,.25)*.24),.28);
   --glass-surface-roughness:.18;
+  --glass-blur:15px;
   --glass-transmission-wash:rgba(224,246,251,.045);
 }
 .weather-page .surface,
@@ -804,8 +805,8 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
     linear-gradient(145deg,rgba(255,255,255,.24),rgba(222,244,250,.055) 55%,rgba(193,226,239,.095)),
     var(--glass-transmission-wash),
     var(--glass-fill);
-  -webkit-backdrop-filter:blur(15px) saturate(150%) contrast(1.025);
-  backdrop-filter:blur(15px) saturate(150%) contrast(1.025);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(150%) contrast(1.025);
+  backdrop-filter:blur(var(--glass-blur)) saturate(150%) contrast(1.025);
   box-shadow:
     0 16px 42px var(--glass-shadow),
     0 2px 9px rgba(16,53,70,.055),
@@ -949,13 +950,15 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
   --glass-reflection:rgba(174,207,229,.15);
   --glass-transmission-wash:rgba(182,211,229,.065);
 }
-.weather-page:has(.weather-landscape.is-rain){--glass-surface-roughness:.27}
+.weather-page:has(.weather-landscape.is-rain){--glass-surface-roughness:.27;--glass-blur:17px}
 .weather-page:has(.weather-landscape.is-storm){
   --glass-surface-roughness:.34;
+  --glass-blur:18px;
   --glass-fresnel:clamp(.12,calc(.12 + var(--sun-alpha,.15)*.20),.25);
 }
 .weather-page:has(.weather-landscape.is-fog){
   --glass-surface-roughness:.42;
+  --glass-blur:20px;
   --glass-fill:rgba(214,228,233,.19);
 }
 .weather-page:has(.weather-landscape.is-storm) .surface,
@@ -1037,8 +1040,8 @@ html[data-display-mode="dark"] .weather-page .weather-toolbar button{
   .weather-page .weather-hour,.weather-page .weather-day{border-radius:15px}
   .weather-page .surface::before,.weather-page .weather-toolbar::before{opacity:.44}
   .weather-page .surface,.weather-page .weather-toolbar{
-    -webkit-backdrop-filter:blur(12px) saturate(145%);
-    backdrop-filter:blur(12px) saturate(145%);
+    -webkit-backdrop-filter:blur(min(14px,var(--glass-blur))) saturate(145%);
+    backdrop-filter:blur(min(14px,var(--glass-blur))) saturate(145%);
   }
 }
 @media(hover:none){
