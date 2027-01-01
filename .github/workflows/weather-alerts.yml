@@ -3,19 +3,12 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/weather-alerts.yml'
-      - '.github/scripts/update_weather_alerts.py'
-      - 'src/components/WeatherPage.tsx'
-      - 'public/data/weather-alerts.json'
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: country-weather-alerts
   cancel-in-progress: true
 jobs:
   refresh-and-deploy:
