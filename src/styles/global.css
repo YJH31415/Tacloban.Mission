@@ -768,3 +768,215 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
   position:relative;
   z-index:1;
 }
+
+
+/* Atmospheric Glass: weather cards */
+.weather-page{
+  --weather-glass-fill:rgba(238,249,252,.20);
+  --weather-glass-edge:rgba(255,255,255,.48);
+  --weather-glass-text:#193b4b;
+  --weather-glass-muted:#55717c;
+  --weather-glass-shadow:rgba(13,48,66,.16);
+}
+.weather-page .surface,
+.weather-page .weather-toolbar{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:var(--weather-glass-text);
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.34),transparent 48%),
+    linear-gradient(145deg,rgba(255,255,255,.28),rgba(222,244,250,.12) 58%,rgba(205,232,241,.18)),
+    var(--weather-glass-fill);
+  border:1px solid var(--weather-glass-edge);
+  border-radius:24px;
+  -webkit-backdrop-filter:blur(24px) saturate(165%);
+  backdrop-filter:blur(24px) saturate(165%);
+  box-shadow:
+    0 14px 38px var(--weather-glass-shadow),
+    0 3px 10px rgba(20,55,70,.06),
+    inset 0 1.2px 0 rgba(255,255,255,.72),
+    inset 0 -1px 0 rgba(255,255,255,.12);
+}
+.weather-page .surface::before,
+.weather-page .weather-toolbar::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.22),transparent 32%,transparent 70%,rgba(255,255,255,.10)),
+    radial-gradient(ellipse at 90% 0%,rgba(255,255,255,.22),transparent 46%);
+}
+.weather-page .surface::after,
+.weather-page .weather-toolbar::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:1px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:inherit;
+  pointer-events:none;
+}
+.weather-page .surface h2,
+.weather-page .surface h3,
+.weather-page .surface p,
+.weather-page .surface small,
+.weather-page .surface span,
+.weather-page .surface b,
+.weather-page .surface strong,
+.weather-page .weather-toolbar>*{
+  position:relative;
+}
+.weather-page .surface h2{color:var(--weather-glass-text)}
+.weather-page .surface h2 svg,
+.weather-page .weather-current,
+.weather-page .weather-hour svg,
+.weather-page .weather-day svg{color:#28728b}
+.weather-page .surface small,
+.weather-page .weather-metrics span,
+.weather-page .weather-hour small,
+.weather-page .weather-day small,
+.weather-page .weather-alert-heading small{color:var(--weather-glass-muted)}
+.weather-page .weather-metrics b,
+.weather-page .weather-highlow{color:#244d5c}
+.weather-page .weather-card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.weather-page .weather-card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(255,255,255,.72);
+  box-shadow:0 18px 44px rgba(13,48,66,.19),inset 0 1.2px 0 rgba(255,255,255,.8);
+}
+.weather-page .weather-toolbar{
+  padding:14px 17px;
+  background:
+    linear-gradient(125deg,rgba(255,255,255,.32),rgba(226,245,249,.16)),
+    rgba(229,245,249,.19);
+}
+.weather-page .weather-toolbar button{
+  border-color:rgba(255,255,255,.62);
+  background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(232,247,250,.30));
+  color:#214d5b;
+  box-shadow:inset 0 1px rgba(255,255,255,.8),0 4px 12px rgba(21,61,76,.08);
+}
+.weather-page .weather-hour,
+.weather-page .weather-day{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.48);
+  border-radius:17px;
+  background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(220,242,248,.14)),rgba(236,249,251,.16);
+  -webkit-backdrop-filter:blur(16px) saturate(155%);
+  backdrop-filter:blur(16px) saturate(155%);
+  box-shadow:0 7px 20px rgba(15,54,70,.08),inset 0 1px rgba(255,255,255,.68);
+  color:#244957;
+}
+.weather-page .weather-hour::before,
+.weather-page .weather-day::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(120deg,rgba(255,255,255,.22),transparent 58%);
+  pointer-events:none;
+}
+.weather-page .weather-alert-panel{border-left:3px solid rgba(213,140,50,.82)}
+.weather-page .weather-alert-item{border-color:rgba(255,255,255,.36)}
+.weather-page .weather-alert-item p{color:#315564}
+.weather-page .weather-alert-empty{
+  background:rgba(255,255,255,.24);
+  border:1px solid rgba(255,255,255,.32);
+  color:#365a66;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.weather-page .weather-official-links a,
+.weather-page .weather-alert-heading>a{color:#205c70}
+
+/* Subtle atmosphere tint follows the live weather scene. */
+.weather-page:has(.weather-landscape.is-rain),
+.weather-page:has(.weather-landscape.is-storm),
+.weather-page:has(.weather-landscape.is-fog){
+  --weather-glass-fill:rgba(207,226,237,.23);
+  --weather-glass-edge:rgba(235,247,255,.48);
+  --weather-glass-text:#203c50;
+  --weather-glass-muted:#526d80;
+  --weather-glass-shadow:rgba(12,35,54,.20);
+}
+.weather-page:has(.weather-landscape.is-storm) .surface,
+.weather-page:has(.weather-landscape.is-storm) .weather-toolbar{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(224,240,250,.28),transparent 48%),
+    linear-gradient(145deg,rgba(205,224,238,.30),rgba(125,157,181,.16)),
+    rgba(176,202,220,.22);
+}
+
+/* Dark display mode keeps the glass translucent without sacrificing contrast. */
+html[data-display-mode="dark"] .weather-page{
+  --weather-glass-fill:rgba(20,39,49,.48);
+  --weather-glass-edge:rgba(196,225,235,.25);
+  --weather-glass-text:#edf7fa;
+  --weather-glass-muted:#b3c8d1;
+  --weather-glass-shadow:rgba(0,8,16,.28);
+}
+html[data-display-mode="dark"] .weather-page .surface,
+html[data-display-mode="dark"] .weather-page .weather-toolbar{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(204,231,241,.12),transparent 48%),
+    linear-gradient(145deg,rgba(45,69,83,.58),rgba(19,39,52,.42)),
+    var(--weather-glass-fill);
+}
+html[data-display-mode="dark"] .weather-page .surface h2,
+html[data-display-mode="dark"] .weather-page .weather-metrics b,
+html[data-display-mode="dark"] .weather-page .weather-highlow,
+html[data-display-mode="dark"] .weather-page .weather-alert-item p,
+html[data-display-mode="dark"] .weather-page .weather-official-links a,
+html[data-display-mode="dark"] .weather-page .weather-alert-heading>a{color:#edf7fa}
+html[data-display-mode="dark"] .weather-page .weather-hour,
+html[data-display-mode="dark"] .weather-page .weather-day{
+  background:linear-gradient(145deg,rgba(66,91,106,.52),rgba(24,47,61,.44));
+  border-color:rgba(206,231,240,.24);
+  color:#edf7fa;
+}
+html[data-display-mode="dark"] .weather-page .weather-hour small,
+html[data-display-mode="dark"] .weather-page .weather-day small,
+html[data-display-mode="dark"] .weather-page .weather-metrics span,
+html[data-display-mode="dark"] .weather-page .weather-alert-heading small,
+html[data-display-mode="dark"] .weather-page .weather-alert-item>div span,
+html[data-display-mode="dark"] .weather-page .weather-alert-item>small{color:#b9cbd3}
+html[data-display-mode="dark"] .weather-page .weather-alert-empty{
+  background:rgba(31,54,68,.58);
+  border-color:rgba(206,231,240,.20);
+  color:#d5e5eb;
+}
+html[data-display-mode="dark"] .weather-page .weather-toolbar button{
+  background:rgba(220,239,246,.12);
+  border-color:rgba(206,231,240,.25);
+  color:#edf7fa;
+}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .weather-page .surface,
+  .weather-page .weather-toolbar,
+  .weather-page .weather-hour,
+  .weather-page .weather-day{background:rgba(239,248,250,.94)}
+  html[data-display-mode="dark"] .weather-page .surface,
+  html[data-display-mode="dark"] .weather-page .weather-toolbar,
+  html[data-display-mode="dark"] .weather-page .weather-hour,
+  html[data-display-mode="dark"] .weather-page .weather-day{background:rgba(25,43,55,.96)}
+}
+@media(max-width:700px){
+  .weather-page .surface,
+  .weather-page .weather-toolbar{border-radius:20px}
+  .weather-page .surface{padding:20px}
+  .weather-page .weather-hour,
+  .weather-page .weather-day{border-radius:15px}
+}
+@media(hover:none){
+  .weather-page .weather-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .weather-page .weather-card{transition:none}
+}
