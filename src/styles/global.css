@@ -775,7 +775,6 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
   --glass-fill:rgba(239,250,253,.16);
   --glass-fill-strong:rgba(245,252,254,.23);
   --glass-edge:rgba(255,255,255,.62);
-  --glass-edge-soft:rgba(255,255,255,.28);
   --glass-ink:#173c4d;
   --glass-muted:#526f7c;
   --glass-shadow:rgba(9,39,56,.18);
