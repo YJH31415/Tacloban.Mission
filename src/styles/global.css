@@ -785,6 +785,7 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
   --glass-fresnel:clamp(.10,calc(.10 + var(--sun-alpha,.25)*.24),.28);
   /* UI backdrop blur is a restrained visual filter, not a measured glass PSF. */
   --glass-blur:8px;
+  /* Decorative tint only; Beer-Lambert needs a defined optical path length and absorption coefficient. */
   --glass-transmission-wash:rgba(224,246,251,.045);
 }
 .weather-page .surface,
