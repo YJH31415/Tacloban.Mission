@@ -36,6 +36,38 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha
 float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,-1.2,1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
 float cloudDensityAt(vec2 p,float t){float aspect=resolution.x/max(1.,resolution.y);vec2 cp=vec2(p.x*aspect*1.45,p.y*2.25);float speed=clamp(.18+windSpeed*.012,.18,.95);vec2 drift=vec2(windX,windY)*t*(.0085*speed);vec2 morph=vec2(sin(t*.025+cp.y)*.035,cos(t*.019+cp.x)*.025)*(0.35+speed*.65);float shape=fbm(cp*3.2+drift+morph);float detail=fbm(cp*11.+drift*2.4+morph*2.);float amount=smoothstep(.025,.92,cloudCover);float threshold=mix(.91,.60,amount);float d=smoothstep(threshold-.12,threshold+.18,shape*.76+detail*.24)*amount;return d*smoothstep(.49,.57,p.y)*(1.-smoothstep(.88,.98,p.y));}
 float water(vec2 p,float t){float a=sin(p.x*20.+t*1.1+sin(p.y*13.-t*.7)*1.4);float b=sin(p.x*43.-p.y*19.-t*1.7);float c=sin(p.x*87.+p.y*54.+t*2.1);float n=fbm(p*vec2(22.,55.)+vec2(t*.18,-t*.1));return a*.42+b*.2+c*.08+(n-.5)*.8;}
+
+// Walter et al. (2007): GGX microfacet distribution + Smith masking.
+// Schlick approximation: F = F0 + (1-F0)(1-cos(theta))^5.
+const float PI=3.14159265359;
+float distributionGGX(float nDotH,float alpha){
+ float a2=alpha*alpha;
+ float d=nDotH*nDotH*(a2-1.)+1.;
+ return a2/max(PI*d*d,1e-6);
+}
+float geometrySchlickGGX(float nDotV,float k){
+ return nDotV/max(nDotV*(1.-k)+k,1e-6);
+}
+float geometrySmith(float nDotV,float nDotL,float roughness){
+ float r=roughness+1.;
+ float k=(r*r)/8.;
+ return geometrySchlickGGX(nDotV,k)*geometrySchlickGGX(nDotL,k);
+}
+float fresnelSchlick(float cosTheta,float f0){
+ return f0+(1.-f0)*pow(1.-clamp(cosTheta,0.,1.),5.);
+}
+float microfacetSpecular(vec3 n,vec3 v,vec3 l,float roughness,float f0){
+ vec3 h=normalize(v+l);
+ float nDotV=max(dot(n,v),1e-4);
+ float nDotL=max(dot(n,l),0.);
+ float nDotH=max(dot(n,h),0.);
+ float vDotH=max(dot(v,h),0.);
+ float alpha=max(roughness*roughness,.002);
+ float d=distributionGGX(nDotH,alpha);
+ float g=geometrySmith(nDotV,nDotL,roughness);
+ float f=fresnelSchlick(vDotH,f0);
+ return d*g*f/max(4.*nDotV*nDotL,1e-4);
+}
 void main(){
  vec2 p=uv;float aspect=resolution.x/max(1.,resolution.y);float t=time;
  vec3 col=vec3(0.);float alpha=0.;
@@ -78,7 +110,9 @@ void main(){
    float foam= smoothstep(.58,.88,fbm(q*vec2(34.,82.)+vec2(t*.24,-t*.13)))*waveHeight;
    vec3 viewDir=normalize(vec3((.5-p.x)*.7,.25,1.));
    vec3 sunDir=normalize(vec3((sunPos.x-p.x)*1.5,(.5-sunPos.y)*1.4,.7));
-   float spec=pow(max(dot(reflect(-sunDir,normal),viewDir),0.),mix(90.,18.,waveHeight));
+   // Air/water Fresnel F0 ~= 0.0204; roughness broadens with wave state.
+   float waterRoughness=mix(.075,.30,waveHeight);
+   float spec=microfacetSpecular(normal,viewDir,sunDir,waterRoughness,.0204)*max(dot(normal,sunDir),0.);
    float glitter=pow(max(0.,dot(normal,sunDir)),mix(55.,12.,waveHeight))*hash(floor(q*vec2(210.,420.)+t*2.));
    float ripple=fbm(q*vec2(72.,145.)+vec2(t*.35,-t*.2));
    float shadow=cloudDensityAt(vec2(p.x+(sunPos.x-.5)*(.72-p.y)*.75,.68+(sunPos.y-.5)*.10),t);
@@ -86,15 +120,15 @@ void main(){
    vec3 waterCol=deep+vec3(.015,.09,.08)*(ripple-.45)+vec3(.08,.14,.12)*foam;
    waterCol*=1.-shadowStrength;
    vec3 reflectionTint=mix(vec3(.72,.82,1.),vec3(1.,.34,.16),twilight);
-   waterCol+=reflectionTint*(spec*.8+glitter*.42)*sunVisible;
+   waterCol+=reflectionTint*(spec*2.2+glitter*.42)*sunVisible;
    // Lunar reflection follows the same normal/view/reflection model as sunlight, with independent lunar inputs.
    vec3 moonDir=normalize(vec3((moonPos.x-p.x)*1.5,(.5-moonPos.y)*1.4,.7));
-   float moonSpec=pow(max(dot(reflect(-moonDir,normal),viewDir),0.),mix(90.,18.,waveHeight));
+   float moonSpec=microfacetSpecular(normal,viewDir,moonDir,waterRoughness,.0204)*max(dot(normal,moonDir),0.);
    float moonGlitter=pow(max(0.,dot(normal,moonDir)),mix(55.,12.,waveHeight))*hash(floor(q*vec2(210.,420.)+t*2.37));
    float moonCloud=cloudDensityAt(vec2(p.x+(moonPos.x-.5)*(.72-p.y)*.75,.68+(moonPos.y-.5)*.10),t);
    float moonReflectionVisibility=moonVisible*(1.-moonCloud*.72)*moonIllumination;
    vec3 moonTint=mix(vec3(.62,.68,.82),vec3(.92,.84,.66),.58);
-   waterCol+=moonTint*(moonSpec*.8+moonGlitter*.42)*moonReflectionVisibility*.22;
+   waterCol+=moonTint*(moonSpec*2.2+moonGlitter*.42)*moonReflectionVisibility*.22;
    waterCol=mix(waterCol,waterCol*vec3(.66,.73,.88),1.-daylight*.78);
    float a=.22+waveHeight*.22+foam*.08;
    col=mix(waterCol,col,alpha);alpha=max(alpha,a);
