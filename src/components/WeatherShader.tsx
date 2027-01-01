@@ -83,7 +83,16 @@ void main(){
    float ripple=fbm(q*vec2(72.,145.)+vec2(t*.35,-t*.2));
    float shadow=cloudDensityAt(vec2(p.x+(sunPos.x-.5)*(.72-p.y)*.75,.68+(sunPos.y-.5)*.10),t);
    float shadowStrength=shadow*sunVisible*(.30+daylight*.22);
-   vec3 waterCol=deep+vec3(.015,.09,.08)*(ripple-.45)+vec3(.08,.14,.12)*foam;
+   // Keep wave relief readable even without direct sunlight: animated crests and troughs
+   // provide soft ambient contrast independently of the solar/lunar specular highlights.
+   float crest=smoothstep(-.18,.52,h);
+   float trough=1.-smoothstep(-.48,.12,h);
+   float waveContrast=.55+waveHeight*.75;
+   vec3 waterCol=deep
+     +vec3(.025,.105,.115)*(ripple-.42)
+     +vec3(.055,.115,.12)*crest*waveContrast
+     -vec3(.018,.045,.052)*trough*waveContrast
+     +vec3(.08,.14,.12)*foam;
    waterCol*=1.-shadowStrength;
    vec3 reflectionTint=mix(vec3(.72,.82,1.),vec3(1.,.34,.16),twilight);
    waterCol+=reflectionTint*(spec*.8+glitter*.42)*sunVisible;
@@ -96,7 +105,8 @@ void main(){
    vec3 moonTint=mix(vec3(.62,.68,.82),vec3(.92,.84,.66),.58);
    waterCol+=moonTint*(moonSpec*.8+moonGlitter*.42)*moonReflectionVisibility*.22;
    waterCol=mix(waterCol,waterCol*vec3(.66,.73,.88),1.-daylight*.78);
-   float a=.22+waveHeight*.22+foam*.08;
+   // A slightly stronger base opacity preserves visible surface texture in shade and at night.
+   float a=.32+waveHeight*.20+foam*.08;
    col=mix(waterCol,col,alpha);alpha=max(alpha,a);
  }
  // Subtle procedural land microtexture, respecting the existing SVG land silhouette.
