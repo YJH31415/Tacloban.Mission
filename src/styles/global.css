@@ -756,7 +756,7 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
   width:100vw!important;
   max-width:none!important;
   height:100vh!important;
-  height:100dvh!important;
+  height:100lvh!important;
   margin:0!important;
   border-radius:0!important;
   box-shadow:none!important;
