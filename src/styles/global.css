@@ -774,13 +774,13 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
    Clear float glass transmits a sharp image; blur is kept near-zero and is not
    derived from glass roughness because the UI has no measured surface data. */
 .weather-page{
-  --glass-fill:rgba(247,252,254,.085);
-  --glass-fill-strong:rgba(247,252,254,.12);
-  --glass-edge:rgba(255,255,255,.30);
+  --glass-fill:rgba(247,252,254,.06);
+  --glass-fill-strong:rgba(247,252,254,.085);
+  --glass-edge:rgba(255,255,255,.18);
   --glass-ink:#173c4d;
   --glass-muted:#526f7c;
-  --glass-shadow:rgba(9,39,56,.12);
-  --glass-blur:2px;
+  --glass-shadow:rgba(9,39,56,.10);
+  --glass-blur:.8px;
 }
 .weather-page .surface,
 .weather-page .weather-toolbar,
@@ -793,7 +793,7 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
   background:var(--glass-fill);
   -webkit-backdrop-filter:blur(var(--glass-blur));
   backdrop-filter:blur(var(--glass-blur));
-  box-shadow:0 8px 24px var(--glass-shadow),inset 0 1px 0 rgba(255,255,255,.30);
+  box-shadow:0 8px 24px var(--glass-shadow),inset 0 1px 0 rgba(255,255,255,.14);
 }
 .weather-page .surface,
 .weather-page .weather-toolbar{border-radius:22px}
@@ -814,8 +814,8 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
 .weather-page .weather-card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
 .weather-page .weather-card:hover{
   transform:translateY(-1px);
-  border-color:rgba(255,255,255,.52);
-  box-shadow:0 12px 28px rgba(9,39,56,.15),inset 0 1px 0 rgba(255,255,255,.38);
+  border-color:rgba(255,255,255,.30);
+  box-shadow:0 12px 28px rgba(9,39,56,.15),inset 0 1px 0 rgba(255,255,255,.20);
 }
 .weather-page .weather-toolbar{
   padding:14px 17px;
