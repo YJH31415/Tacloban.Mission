@@ -901,7 +901,7 @@ html[data-display-mode="dark"] .weather-alert-empty{background:#24372a;color:#c2
 .weather-page .weather-official-links a{
   color:#d9f0ff;
 }
-.weather-page .weather-alert-empty{
+.weather-page .surface .weather-alert-empty{
   color:#fff;
   background:rgba(255,255,255,.11);
   border:1px solid rgba(255,255,255,.16);
